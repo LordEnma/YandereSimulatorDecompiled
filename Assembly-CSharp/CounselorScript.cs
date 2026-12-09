@@ -1124,34 +1124,35 @@ public class CounselorScript : MonoBehaviour
 		}
 		if (!NewExpulsionSystem)
 		{
-			if (Schemes.SchemeManager.GetSchemeStage(406) == 8)
+			Debug.Log("Now updating Counselor's menu.");
+			if (Schemes.SchemeManager.GetSchemeStage(406) == 8 || (Schemes.SchemeManager.GetSchemeStage(406) < 100 && StudentManager.Students[StudentManager.RivalID].LewdPhotos))
 			{
 				UILabel uILabel2 = Labels[1];
 				uILabel2.color = new Color(uILabel2.color.r, uILabel2.color.g, uILabel2.color.b, 1f);
 			}
-			if (Schemes.SchemeManager.GetSchemeStage(407) == 6)
+			if (Schemes.SchemeManager.GetSchemeStage(407) == 6 || (Schemes.SchemeManager.GetSchemeStage(407) < 100 && StudentManager.GenericRivalBag.StolenProperty))
 			{
 				UILabel uILabel3 = Labels[2];
 				uILabel3.color = new Color(uILabel3.color.r, uILabel3.color.g, uILabel3.color.b, 1f);
 			}
-			if (Schemes.SchemeManager.GetSchemeStage(408) == 4)
+			if (Schemes.SchemeManager.GetSchemeStage(408) == 4 || (Schemes.SchemeManager.GetSchemeStage(408) < 100 && StudentManager.GenericRivalBag.Alcohol) || (Schemes.SchemeManager.GetSchemeStage(408) < 100 && StudentManager.GenericRivalBag.Cigarettes) || (Schemes.SchemeManager.GetSchemeStage(408) < 100 && StudentManager.GenericRivalBag.Condoms))
 			{
 				UILabel uILabel4 = Labels[3];
 				uILabel4.color = new Color(uILabel4.color.r, uILabel4.color.g, uILabel4.color.b, 1f);
 			}
-			if (Schemes.SchemeManager.GetSchemeStage(409) == 7)
+			if (Schemes.SchemeManager.GetSchemeStage(409) == 7 || (Schemes.SchemeManager.GetSchemeStage(409) < 100 && Yandere.Inventory.PhotoOfVandalism))
 			{
 				UILabel uILabel5 = Labels[4];
 				uILabel5.color = new Color(uILabel5.color.r, uILabel5.color.g, uILabel5.color.b, 1f);
 			}
-			if (Schemes.SchemeManager.GetSchemeStage(410) == 9)
+			if (Schemes.SchemeManager.GetSchemeStage(410) == 9 || (Schemes.SchemeManager.GetSchemeStage(410) < 100 && Yandere.Inventory.AnswerSheet))
 			{
 				UILabel uILabel6 = Labels[5];
 				uILabel6.color = new Color(uILabel6.color.r, uILabel6.color.g, uILabel6.color.b, 1f);
 			}
 			if (ReportedAlcohol)
 			{
-				Labels[1].text = "(Already Reported Innapropriate Material)";
+				Labels[1].text = "(Already Reported Inappropriate Material)";
 				Labels[1].alpha = 0.25f;
 			}
 			if (ReportedCondoms)

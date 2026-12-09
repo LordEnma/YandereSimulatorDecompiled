@@ -139,6 +139,7 @@ public class WaterCoolerScript : MonoBehaviour
 				}
 				if ((Yandere.Inventory.String && Yandere.Inventory.MaskingTape) & flag2)
 				{
+					Debug.Log("This water cooler should now be ready to use as a trap.");
 					Prompt.HideButton[1] = false;
 					Prompt.Label[1].applyGradient = false;
 					Prompt.Label[1].color = Color.red;

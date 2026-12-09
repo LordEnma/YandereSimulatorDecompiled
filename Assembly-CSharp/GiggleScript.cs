@@ -75,6 +75,18 @@ public class GiggleScript : MonoBehaviour
 				}
 				return;
 			}
+			if (Student.StudentManager.EastFountain.bounds.Contains(base.transform.position) || Student.StudentManager.WestFountain.bounds.Contains(base.transform.position))
+			{
+				Debug.Log("Ignored because the giggle was nearby a fountain.");
+				if (Student.Yandere.NotificationManager.NotificationParent.childCount == 0)
+				{
+					Student.Yandere.NotificationManager.CustomText = "the sound of your giggle.";
+					Student.Yandere.NotificationManager.DisplayNotification(NotificationType.Custom);
+					Student.Yandere.NotificationManager.CustomText = "The fountain drowned out";
+					Student.Yandere.NotificationManager.DisplayNotification(NotificationType.Custom);
+				}
+				return;
+			}
 			if (Student.SearchingForPhone)
 			{
 				Student.Yandere.NotificationManager.CustomText = Student.Name + " will ignore that sound.";

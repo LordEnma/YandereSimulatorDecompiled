@@ -155,7 +155,7 @@ public class WeekSelectScript : MonoBehaviour
 				{
 					for (int i = 1; i < 11; i++)
 					{
-						if (GameGlobals.GetSpecificEliminations(i) == 1 || GameGlobals.GetSpecificEliminations(i) == 5 || GameGlobals.GetSpecificEliminations(i) == 6 || GameGlobals.GetSpecificEliminations(i) == 7 || GameGlobals.GetSpecificEliminations(i) == 8 || GameGlobals.GetSpecificEliminations(i) == 10 || GameGlobals.GetSpecificEliminations(i) == 14 || GameGlobals.GetSpecificEliminations(i) == 15 || GameGlobals.GetSpecificEliminations(i) == 16 || GameGlobals.GetSpecificEliminations(i) == 17 || GameGlobals.GetSpecificEliminations(i) == 19 || GameGlobals.GetSpecificEliminations(i) == 20 || GameGlobals.GetSpecificEliminations(i) == 21)
+						if (GameGlobals.GetSpecificEliminations(i) == 1 || GameGlobals.GetSpecificEliminations(i) == 5 || GameGlobals.GetSpecificEliminations(i) == 6 || GameGlobals.GetSpecificEliminations(i) == 7 || GameGlobals.GetSpecificEliminations(i) == 8 || GameGlobals.GetSpecificEliminations(i) == 10 || GameGlobals.GetSpecificEliminations(i) == 14 || GameGlobals.GetSpecificEliminations(i) == 15 || GameGlobals.GetSpecificEliminations(i) == 16 || GameGlobals.GetSpecificEliminations(i) == 17 || GameGlobals.GetSpecificEliminations(i) == 19 || GameGlobals.GetSpecificEliminations(i) == 20 || GameGlobals.GetSpecificEliminations(i) == 21 || GameGlobals.GetSpecificEliminations(i) == 22)
 						{
 							Debug.Log("Rival #" + i + " is dead.");
 							StudentGlobals.SetStudentDead(i + 10, value: true);
@@ -329,7 +329,7 @@ public class WeekSelectScript : MonoBehaviour
 			else if (Input.GetButtonDown(InputNames.Xbox_Y))
 			{
 				GameGlobals.SetSpecificEliminations(RivalID, GameGlobals.GetSpecificEliminations(RivalID) + 1);
-				if (GameGlobals.GetSpecificEliminations(RivalID) > 21)
+				if (GameGlobals.GetSpecificEliminations(RivalID) > 22)
 				{
 					GameGlobals.SetSpecificEliminations(RivalID, 1);
 				}
@@ -343,7 +343,7 @@ public class WeekSelectScript : MonoBehaviour
 				GameGlobals.SetSpecificEliminations(RivalID, GameGlobals.GetSpecificEliminations(RivalID) - 1);
 				if (GameGlobals.GetSpecificEliminations(RivalID) < 1)
 				{
-					GameGlobals.SetSpecificEliminations(RivalID, 21);
+					GameGlobals.SetSpecificEliminations(RivalID, 22);
 				}
 				GameGlobals.SetRivalEliminations(RivalID, Specifics[GameGlobals.GetSpecificEliminations(RivalID)]);
 				UpdateText();

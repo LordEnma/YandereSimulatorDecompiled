@@ -13,10 +13,8 @@ public class RivalDeskScript : MonoBehaviour
 
 	private void Start()
 	{
-		if (DateGlobals.Weekday != DayOfWeek.Friday)
-		{
-			base.enabled = false;
-		}
+		base.gameObject.SetActive(value: false);
+		base.enabled = false;
 	}
 
 	private void Update()

@@ -127,7 +127,7 @@ public class SmokeBombScript : MonoBehaviour
 					component.Subtitle.CustomText = "Ew, something stinks! But, I want to finish what I'm doing...";
 					component.Subtitle.UpdateLabel(SubtitleType.Custom, 0, 5f);
 				}
-				else
+				else if (!component.SmeltIt)
 				{
 					GoAway(component);
 				}
@@ -239,6 +239,9 @@ public class SmokeBombScript : MonoBehaviour
 			{
 				Student.OriginalSprintAnim = Student.SprintAnim;
 				Student.SprintAnim = Student.GenderPrefix + "runStink_00";
+				Debug.Log(Student.name + "'s OriginalSprintAnim is: " + Student.OriginalSprintAnim);
+				Debug.Log(Student.name + "'s SprintAnim is: " + Student.SprintAnim);
+				Student.SmeltIt = true;
 			}
 			Student.AlarmTimer = 0f;
 			if (Student.Nemesis)

@@ -708,6 +708,7 @@ public class ModernRivalEventScript : MonoBehaviour
 			break;
 		}
 		case 19:
+			Char[0].GiftBag.transform.localPosition = new Vector3(0.3525f, -0.2375f, -0.385f);
 			Char[0].WalkAnim = "f02_walkHoldingBag_00";
 			Char[0].GiftBag.SetActive(value: true);
 			break;
@@ -771,7 +772,6 @@ public class ModernRivalEventScript : MonoBehaviour
 			EventObject[1].SetActive(value: false);
 			break;
 		case 29:
-			Debug.Log("Attempting to jump ahead to Phase 21.");
 			Phase = 21;
 			TakeInstructions();
 			break;

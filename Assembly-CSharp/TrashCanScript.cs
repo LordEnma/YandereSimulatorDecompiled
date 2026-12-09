@@ -287,6 +287,10 @@ public class TrashCanScript : MonoBehaviour
 	public void AttachToBack()
 	{
 		Debug.Log("The weapon bag is now being attached to the player's back.");
+		if (Prompt.Yandere.Container != null)
+		{
+			Prompt.Yandere.Container.Drop();
+		}
 		if (Container != null)
 		{
 			Container.MyAudio.clip = Container.EquipBag;
@@ -295,10 +299,6 @@ public class TrashCanScript : MonoBehaviour
 		base.transform.parent = Prompt.Yandere.Backpack;
 		base.transform.localPosition = Vector3.zero;
 		base.transform.localEulerAngles = new Vector3(90f, -154f, 0f);
-		if (Prompt.Yandere.Container != null)
-		{
-			Prompt.Yandere.Container.Drop();
-		}
 		Prompt.Yandere.Container = Container;
 		Prompt.Yandere.WeaponMenu.UpdateSprites();
 		Prompt.MyCollider.enabled = false;

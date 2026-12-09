@@ -34,6 +34,8 @@ public class KokonaTutorialIntroScript : MonoBehaviour
 
 	public UISprite SkipCircle;
 
+	public Transform RightBreast;
+
 	public Transform AyanoHead;
 
 	public Transform Kokona;
@@ -369,6 +371,14 @@ public class KokonaTutorialIntroScript : MonoBehaviour
 			VtuberHairs[GameGlobals.VtuberID].SetActive(value: true);
 			VtuberAccs[GameGlobals.VtuberID].SetActive(value: true);
 			YandereHair.SetActive(value: false);
+		}
+	}
+
+	private void LateUpdate()
+	{
+		if (SpeechTimer > 48f)
+		{
+			RightBreast.localScale = Vector3.MoveTowards(RightBreast.localScale, new Vector3(1.25f, 1.25f, 1.25f), Time.deltaTime);
 		}
 	}
 }

@@ -198,7 +198,6 @@ public class HomeDarknessScript : MonoBehaviour
 						Physics.SyncTransforms();
 						return;
 					}
-					Debug.Log("Teleporting out of basement now.");
 					if (HomeCamera.OutOfRoom)
 					{
 						HomeCamera.Destination = HomeCamera.OutOfRoomDestinations[2];

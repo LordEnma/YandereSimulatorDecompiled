@@ -260,6 +260,9 @@ public class EightiesClubDialogueScript : MonoBehaviour
 		case "No":
 			Subtitle.ClubNoes[clubID] = value;
 			break;
+		case "KickExplanation":
+			Subtitle.ClubExplainKicks[clubID] = value;
+			break;
 		default:
 			Debug.LogWarning($"Unknown key: {key} in file for ClubID {clubID}");
 			break;

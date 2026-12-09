@@ -57,6 +57,7 @@ public class BugScript : MonoBehaviour
 
 	public void RememberIfPlaced()
 	{
+		_ = Placed;
 		CollectibleGlobals.SetBugPlaced(ID, Placed);
 	}
 }

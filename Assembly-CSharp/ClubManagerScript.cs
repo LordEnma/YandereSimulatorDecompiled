@@ -224,6 +224,7 @@ public class ClubManagerScript : MonoBehaviour
 		{
 			if (ClubGlobals.GetClubClosed(ClubArray[ID]))
 			{
+				Debug.Log("The game believes that Club #" + ID + ", the " + ClubArray[ID].ToString() + " Club, should be closed!");
 				ClubPosters[ID].SetActive(value: false);
 				if (ClubArray[ID] == ClubType.Gardening)
 				{
@@ -1207,10 +1208,14 @@ public class ClubManagerScript : MonoBehaviour
 			Container.enabled = false;
 			Container.Prompt.Hide();
 			Container.Prompt.enabled = false;
-			if (NoBag && Yandere.Container != null)
+			if (NoBag)
 			{
-				Yandere.Container.Drop();
-				WeaponBag.gameObject.SetActive(value: false);
+				Debug.Log("This code is firing?");
+				if (Yandere.Container != null)
+				{
+					Yandere.Container.Drop();
+					WeaponBag.gameObject.SetActive(value: false);
+				}
 			}
 		}
 		else

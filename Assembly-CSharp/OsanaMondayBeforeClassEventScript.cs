@@ -76,7 +76,7 @@ public class OsanaMondayBeforeClassEventScript : MonoBehaviour
 						{
 							Rival = StudentManager.Students[RivalID];
 						}
-						else if (Rival.enabled && Rival.Indoors && !Rival.Alarmed && !Rival.WitnessedCorpse && !Rival.WitnessedMurder && !Rival.Meeting && !Rival.Slave && !Rival.Wet && (Rival.Follower == null || (Rival.Follower != null && !Rival.Follower.Talking)))
+						else if (Rival.enabled && Rival.Indoors && !Rival.Alarmed && !Rival.WitnessedCorpse && !Rival.WitnessedMurder && !Rival.Meeting && !Rival.Slave && !Rival.Wet && Rival.BagPlaced && (Rival.Follower == null || (Rival.Follower != null && !Rival.Follower.Talking)))
 						{
 							Debug.Log("Osana's before class event has begun. Preparing to put two bento boxes on her desk.");
 							Rival.CharacterAnimation["f02_pondering_00"].speed = 0.65f;

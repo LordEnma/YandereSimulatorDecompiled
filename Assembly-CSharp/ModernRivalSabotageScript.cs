@@ -138,7 +138,7 @@ public class ModernRivalSabotageScript : MonoBehaviour
 					OngoingEvent.Instructions[10].Anim[0] = OngoingEvent.AlternateAnim[0];
 					OngoingEvent.Instructions[9].Anim[0] = OngoingEvent.AlternateAnim[0];
 					OngoingEvent.Instructions[9].Audio = OngoingEvent.AlternateAudio[0];
-					OngoingEvent.Instructions[9].SpecialCase = 9;
+					OngoingEvent.Instructions[10].SpecialCase = 9;
 					SabotagedEvent.gameObject.SetActive(value: true);
 					NormalEvent.gameObject.SetActive(value: false);
 					Disable();

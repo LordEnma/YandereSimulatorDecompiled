@@ -115,14 +115,14 @@ public class StatsScript : MonoBehaviour
 		{
 			Portrait.mainTexture = RyobaPortrait;
 		}
-		if (File.Exists(Application.streamingAssetsPath + "/CustomPortrait.txt") && File.ReadAllText(Application.streamingAssetsPath + "/CustomPortrait.txt") == "1")
-		{
-			WWW wWW = new WWW("file:///" + Application.streamingAssetsPath + "/CustomPortrait.png");
-			Portrait.mainTexture = wWW.texture;
-		}
 		if (GameGlobals.CustomMode)
 		{
-			WWW wWW2 = new WWW("file:///" + Application.streamingAssetsPath + "/YanderePortrait.png");
+			WWW wWW = new WWW("file:///" + Application.streamingAssetsPath + "/YanderePortrait.png");
+			Portrait.mainTexture = wWW.texture;
+		}
+		if (File.Exists(Application.streamingAssetsPath + "/CustomPortrait.txt") && File.ReadAllText(Application.streamingAssetsPath + "/CustomPortrait.txt") == "1")
+		{
+			WWW wWW2 = new WWW("file:///" + Application.streamingAssetsPath + "/CustomPortrait.png");
 			Portrait.mainTexture = wWW2.texture;
 		}
 		string text = "";

@@ -193,6 +193,8 @@ public class InventoryScript : MonoBehaviour
 
 	public bool BroughtCarrotsToSchool;
 
+	public bool PhotoOfVandalism;
+
 	private void Start()
 	{
 		BroughtCarrotsToSchool = PlayerGlobals.BroughtCarrotsToSchool;

@@ -160,8 +160,6 @@ public class StudentManagerScript : MonoBehaviour
 
 	public RobotArmScript RobotArms;
 
-	public TrashCanScript WeaponBag;
-
 	public AlphabetScript Alphabet;
 
 	public FanCoverScript FanCover;
@@ -218,6 +216,10 @@ public class StudentManagerScript : MonoBehaviour
 
 	public Collider HeadmasterArea;
 
+	public Collider EastFountain;
+
+	public Collider WestFountain;
+
 	public Collider FacultyRoom;
 
 	public Collider EastGazebo;
@@ -249,6 +251,8 @@ public class StudentManagerScript : MonoBehaviour
 	public CounselorDoorScript[] CounselorDoor;
 
 	public PickUpScript[] BloodyClothing;
+
+	public TrashCanScript[] WeaponBag;
 
 	public MaskScript[] Masks;
 
@@ -2072,7 +2076,7 @@ public class StudentManagerScript : MonoBehaviour
 								{
 									EightiesWeek2RoutineAdjustments();
 								}
-								if (Week == 3)
+								else if (Week == 3)
 								{
 									EightiesWeek3RoutineAdjustments();
 								}
@@ -2374,6 +2378,7 @@ public class StudentManagerScript : MonoBehaviour
 					}
 					else if (Week > 1 && !Eighties && !RivalEliminated && !ReturnedFromSave && !CameFromLoad)
 					{
+						Debug.Log("The delinquents are now being teleported to where they belong.");
 						if (GameGlobals.AlphabetMode)
 						{
 							RepositionDelinquents();
@@ -4760,12 +4765,20 @@ public class StudentManagerScript : MonoBehaviour
 				obj.action = "Shamed";
 				obj.time = 8f;
 			}
-			ScheduleBlock obj2 = studentScript2.ScheduleBlocks[4];
-			obj2.destination = "Seat";
-			obj2.action = "Sit";
-			ScheduleBlock obj3 = studentScript2.ScheduleBlocks[7];
-			obj3.destination = "Exit";
-			obj3.action = "Exit";
+			bool flag2 = false;
+			if (!Eighties && VictimID == 12)
+			{
+				flag2 = true;
+			}
+			if (!flag2)
+			{
+				ScheduleBlock obj2 = studentScript2.ScheduleBlocks[4];
+				obj2.destination = "Seat";
+				obj2.action = "Sit";
+				ScheduleBlock obj3 = studentScript2.ScheduleBlocks[7];
+				obj3.destination = "Exit";
+				obj3.action = "Exit";
+			}
 			if (studentScript2.Male)
 			{
 				studentScript2.ChemistScanner.MyRenderer.materials[1].mainTexture = studentScript2.ChemistScanner.SadEyes;
@@ -5282,6 +5295,7 @@ public class StudentManagerScript : MonoBehaviour
 		Yandere.PauseScreen.PhotoGallery.gameObject.SetActive(value: false);
 		Vector3 yandereSavePosition = YandereSavePosition;
 		Debug.Log("At the time of saving, YandereSavePosition was: " + yandereSavePosition.ToString());
+		Debug.Log("At the time that the save was made, ClubGlobals.GetClubClosed(ClubType.Gardening) was: " + ClubGlobals.GetClubClosed(ClubType.Gardening));
 	}
 
 	public void Load()
@@ -5807,10 +5821,13 @@ public class StudentManagerScript : MonoBehaviour
 				modernRivalSabotageScript.Sabotage();
 			}
 		}
-		if (WeaponBag.Worn)
+		for (int m = 1; m <= 1; m++)
 		{
-			Debug.Log("The player was wearing the WeaponBag at the time the save file was made.");
-			WeaponBag.AttachToBack();
+			if (WeaponBag[m].Worn)
+			{
+				Debug.Log("The player was wearing the WeaponBag at the time the save file was made.");
+				WeaponBag[m].AttachToBack();
+			}
 		}
 		if (BookBag.Worn)
 		{
@@ -5888,11 +5905,11 @@ public class StudentManagerScript : MonoBehaviour
 			Physics.SyncTransforms();
 		}
 		SetAtmosphere();
-		for (int m = 0; m < 9; m++)
+		for (int n = 0; n < 9; n++)
 		{
-			if (Police.EndOfDay.GardenHoles[m].VictimID > 0)
+			if (Police.EndOfDay.GardenHoles[n].VictimID > 0)
 			{
-				Police.EndOfDay.GardenHoles[m].Carrots.SetActive(value: false);
+				Police.EndOfDay.GardenHoles[n].Carrots.SetActive(value: false);
 			}
 		}
 		if (!Eighties && Week == 1 && Students[11] != null)
@@ -5956,6 +5973,11 @@ public class StudentManagerScript : MonoBehaviour
 
 	public void CanAnyoneSeeYandere()
 	{
+		if (Yandere.Invisible)
+		{
+			YandereVisible = false;
+			return;
+		}
 		YandereVisible = false;
 		StudentScript[] students = Students;
 		foreach (StudentScript studentScript in students)
@@ -6450,9 +6472,9 @@ public class StudentManagerScript : MonoBehaviour
 			scheduleBlock.destination = "Week1Hangout";
 			scheduleBlock.action = "Socialize";
 			Students[StudentID].GetDestinations();
-			if (DateGlobals.Weekday == DayOfWeek.Friday && Students[StudentID].Club == ClubType.Art)
+			if (DateGlobals.Weekday == DayOfWeek.Friday && Students[StudentID].Club == ClubType.Art && !ClubGlobals.GetClubClosed(ClubType.Art))
 			{
-				Debug.Log("It's Friday, so " + Students[StudentID].Name + " is changing their club activity to painting the cherry tree and gaining extra vision.");
+				Debug.Log("It's Friday, and the Art Club is not closed, so " + Students[StudentID].Name + " is changing their club activity to painting the cherry tree and gaining extra vision.");
 				ScheduleBlock obj = Students[StudentID].ScheduleBlocks[7];
 				obj.destination = "Paint";
 				obj.action = "Paint";
@@ -6465,6 +6487,10 @@ public class StudentManagerScript : MonoBehaviour
 
 	public void SendArtClubToTree()
 	{
+		if (ClubGlobals.GetClubClosed(ClubType.Art))
+		{
+			return;
+		}
 		for (int i = 41; i < 46; i++)
 		{
 			if (Students[i] != null && !Students[i].Sleuthing)
@@ -6528,6 +6554,7 @@ public class StudentManagerScript : MonoBehaviour
 
 	public void RepositionDelinquents()
 	{
+		Debug.Log("Now firing RepositionDelinquents()");
 		if (Week == 0)
 		{
 			Week = DateGlobals.Week;
@@ -6751,11 +6778,17 @@ public class StudentManagerScript : MonoBehaviour
 
 	public void AssignRivalWitnesses()
 	{
+		Debug.Log("Now firing AssignRivalWitnesses().");
 		string text = "";
 		text = ((!Eighties) ? "LivingSecurityCamera" : "Read");
 		for (int i = 0; i < RivalWitnessIDs.Length; i++)
 		{
-			if (Students[RivalWitnessIDs[i]] != null && !Students[RivalWitnessIDs[i]].Bullied && !Students[RivalWitnessIDs[i]].Sleuthing)
+			bool flag = false;
+			if (Bully && Students[RivalWitnessIDs[i]].Club == ClubType.Bully)
+			{
+				flag = true;
+			}
+			if (!flag && Students[RivalWitnessIDs[i]] != null && !Students[RivalWitnessIDs[i]].Bullied && !Students[RivalWitnessIDs[i]].Sleuthing)
 			{
 				StudentScript studentScript = Students[RivalWitnessIDs[i]];
 				if (MorningRivalWitnesses < MorningRivalWitnessSpots.Length)
@@ -6781,6 +6814,8 @@ public class StudentManagerScript : MonoBehaviour
 					scheduleBlock.time += 0.25f;
 				}
 				studentScript.GetDestinations();
+				studentScript.CurrentDestination = studentScript.Destinations[studentScript.Phase];
+				studentScript.Pathfinding.target = studentScript.Destinations[studentScript.Phase];
 			}
 		}
 	}

@@ -38,7 +38,7 @@ public class SchemesSubMenuScript : MonoBehaviour
 
 	public string[] RivalNames;
 
-	private void Start()
+	public void Start()
 	{
 		Week = DateGlobals.Week;
 		RivalPortrait.mainTexture = RivalPortraits[Week];
@@ -65,52 +65,7 @@ public class SchemesSubMenuScript : MonoBehaviour
 		}
 		else if (Input.GetButtonDown(InputNames.Xbox_A))
 		{
-			SchemesScript schemesScript = null;
-			if (ID == 1)
-			{
-				schemesScript = RaibaruSchemes;
-			}
-			else if (ID == 2)
-			{
-				schemesScript = AdviceSchemes;
-			}
-			else if (ID == 3)
-			{
-				Debug.Log("Now entering the Generic menu.");
-				schemesScript = GenericSchemes;
-			}
-			else if (ID == 4)
-			{
-				schemesScript = RivalSchemes[Week];
-			}
-			schemesScript.CheckForSpecialCase();
-			SchemesMenu.SchemeIcons = schemesScript.SchemeIcons;
-			SchemesMenu.SchemeCosts = schemesScript.SchemeCosts;
-			SchemesMenu.SchemeDeadlines = schemesScript.SchemeDeadlines;
-			SchemesMenu.SchemeSkills = schemesScript.SchemeSkills;
-			SchemesMenu.SchemeDescs = schemesScript.SchemeDescs;
-			SchemesMenu.SchemeNames = schemesScript.SchemeNames;
-			SchemesMenu.SchemeSteps = schemesScript.SchemeSteps;
-			SchemesMenu.SchemeTypes = schemesScript.SchemeTypes;
-			SchemesMenu.SchemeCategory = schemesScript.SchemeCategory;
-			SchemesMenu.Limit = schemesScript.Limit;
-			SchemesMenu.SchemeUnlocked = schemesScript.SchemeUnlocked;
-			SchemesMenu.HeaderLabel.text = schemesScript.Title;
-			SchemesMenu.ListPosition = 0;
-			SchemesMenu.ID = 1;
-			Debug.Log("Now telling the SchemesMenu GameObject to activate.");
-			SchemesMenu.gameObject.SetActive(value: true);
-			SchemesMenu.ConfirmWhatSchemesAreUnlocked();
-			Debug.Log("Now telling the SchemesMenu script to update various text.");
-			SchemesMenu.UpdatePantyCount();
-			SchemesMenu.UpdateSchemeList();
-			SchemesMenu.UpdateSchemeInfo();
-			base.gameObject.SetActive(value: false);
-			PromptBar.ClearButtons();
-			PromptBar.Label[0].text = "Confirm";
-			PromptBar.Label[1].text = "Back";
-			PromptBar.Label[4].text = "Change";
-			PromptBar.UpdateButtons();
+			SelectSchemeCategory();
 		}
 		else if (Input.GetButtonDown(InputNames.Xbox_B))
 		{
@@ -135,5 +90,55 @@ public class SchemesSubMenuScript : MonoBehaviour
 			ID = 4;
 		}
 		Highlight.transform.localPosition = new Vector3(-575f + 230f * (float)ID, Highlight.transform.localPosition.y, Highlight.transform.localPosition.z);
+	}
+
+	public void SelectSchemeCategory()
+	{
+		SchemesScript schemesScript = null;
+		if (ID == 1)
+		{
+			schemesScript = RaibaruSchemes;
+		}
+		else if (ID == 2)
+		{
+			schemesScript = AdviceSchemes;
+		}
+		else if (ID == 3)
+		{
+			Debug.Log("Now entering the Generic menu.");
+			schemesScript = GenericSchemes;
+		}
+		else if (ID == 4)
+		{
+			schemesScript = RivalSchemes[Week];
+		}
+		schemesScript.CheckForSpecialCase();
+		SchemesMenu.SchemeIcons = schemesScript.SchemeIcons;
+		SchemesMenu.SchemeCosts = schemesScript.SchemeCosts;
+		SchemesMenu.SchemeDeadlines = schemesScript.SchemeDeadlines;
+		SchemesMenu.SchemeSkills = schemesScript.SchemeSkills;
+		SchemesMenu.SchemeDescs = schemesScript.SchemeDescs;
+		SchemesMenu.SchemeNames = schemesScript.SchemeNames;
+		SchemesMenu.SchemeSteps = schemesScript.SchemeSteps;
+		SchemesMenu.SchemeTypes = schemesScript.SchemeTypes;
+		SchemesMenu.SchemeCategory = schemesScript.SchemeCategory;
+		SchemesMenu.Limit = schemesScript.Limit;
+		SchemesMenu.SchemeUnlocked = schemesScript.SchemeUnlocked;
+		SchemesMenu.HeaderLabel.text = schemesScript.Title;
+		SchemesMenu.ListPosition = 0;
+		SchemesMenu.ID = 1;
+		Debug.Log("Now telling the SchemesMenu GameObject to activate.");
+		SchemesMenu.gameObject.SetActive(value: true);
+		SchemesMenu.ConfirmWhatSchemesAreUnlocked();
+		Debug.Log("Now telling the SchemesMenu script to update various text.");
+		SchemesMenu.UpdatePantyCount();
+		SchemesMenu.UpdateSchemeList();
+		SchemesMenu.UpdateSchemeInfo();
+		base.gameObject.SetActive(value: false);
+		PromptBar.ClearButtons();
+		PromptBar.Label[0].text = "Confirm";
+		PromptBar.Label[1].text = "Back";
+		PromptBar.Label[4].text = "Change";
+		PromptBar.UpdateButtons();
 	}
 }

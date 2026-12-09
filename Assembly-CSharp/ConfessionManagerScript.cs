@@ -784,7 +784,7 @@ public class ConfessionManagerScript : MonoBehaviour
 					MainCamera.transform.position = ConfessionCamera.position;
 					Heartbroken.Confessed = true;
 					MainCamera.SetActive(value: true);
-					Camera.main.enabled = true;
+					MainCamera.GetComponent<Camera>().enabled = true;
 					StudentManager.Yandere.RPGCamera.enabled = false;
 					ShoulderCamera.OverShoulder = false;
 					ShoulderCamera.enabled = true;

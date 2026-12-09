@@ -76,6 +76,8 @@ public class KokonaTutorialScript : MonoBehaviour
 
 	public UILabel InstructionLabel;
 
+	public UILabel ControlsLabel;
+
 	public UILabel SubtitleLabel;
 
 	public UISprite[] Checkmarks;
@@ -170,6 +172,7 @@ public class KokonaTutorialScript : MonoBehaviour
 		}
 		else
 		{
+			ControlsLabel.gameObject.SetActive(value: true);
 			Window.gameObject.SetActive(value: true);
 			StudentManager.Atmosphere = 1f;
 			StudentManager.SetAtmosphere();
@@ -297,6 +300,7 @@ public class KokonaTutorialScript : MonoBehaviour
 			InstructionLabel.text = "";
 			SubtitleLabel.text = "";
 			InstructionLabel.alpha = 0f;
+			ControlsLabel.alpha = 0f;
 			SubtitleLabel.alpha = 0f;
 			ExitGroup.alpha = 0f;
 			T.ReputationHUD.alpha = 0f;
@@ -713,6 +717,7 @@ public class KokonaTutorialScript : MonoBehaviour
 			Timer += Time.deltaTime;
 			Darkness.alpha = Mathf.MoveTowards(Darkness.alpha, 1f, Time.deltaTime);
 			ExitGroup.alpha = Mathf.MoveTowards(ExitGroup.alpha, 0f, Time.deltaTime);
+			ControlsLabel.alpha = Mathf.MoveTowards(ControlsLabel.alpha, 0f, Time.deltaTime);
 			SubtitleLabel.alpha = Mathf.MoveTowards(SubtitleLabel.alpha, 0f, Time.deltaTime);
 			InstructionLabel.alpha = Mathf.MoveTowards(InstructionLabel.alpha, 0f, Time.deltaTime);
 			if (Timer > 1f)
@@ -1759,11 +1764,16 @@ public class KokonaTutorialScript : MonoBehaviour
 
 	private void UpdateInstructionText()
 	{
+		if (Selected == 1)
+		{
+			ControlsLabel.alpha = Mathf.MoveTowards(ControlsLabel.alpha, 1f, Time.deltaTime);
+		}
 		SubtitleLabel.alpha = Mathf.MoveTowards(SubtitleLabel.alpha, 1f, Time.deltaTime);
 		InstructionLabel.alpha = Mathf.MoveTowards(InstructionLabel.alpha, 1f, Time.deltaTime);
 		if (InputDevice.Type == InputDeviceType.MouseAndKeyboard)
 		{
 			InstructionLabel.text = KeyboardInstructions[Selected].Text[TutorialPhase];
+			ControlsLabel.text = "Left Shift to run.\n1, 2, 3, 4 to open weapon menu.";
 			return;
 		}
 		if (Gamepad.current != null && Gamepad.current.GetType() != LastGamepadType)
@@ -2135,6 +2145,7 @@ public class KokonaTutorialScript : MonoBehaviour
 				GamepadInstructions[i].Text[j] = GamepadInstructions[i].Text[j].Replace("'LB'", "'L1'");
 			}
 		}
+		ControlsLabel.text = "LB to run.\nD-Pad to open weapon menu.";
 	}
 
 	public void UseXboxInputs()
@@ -2152,5 +2163,6 @@ public class KokonaTutorialScript : MonoBehaviour
 				GamepadInstructions[i].Text[j] = GamepadInstructions[i].Text[j].Replace("'L1'", "'LB'");
 			}
 		}
+		ControlsLabel.text = "LB to run.\nD-Pad to open weapon menu.";
 	}
 }

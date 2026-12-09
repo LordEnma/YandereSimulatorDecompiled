@@ -1876,9 +1876,21 @@ public class GenericRivalEventScript : MonoBehaviour
 							Senpai.Pathfinding.canMove = false;
 							if (Clock.HourTime > 17.916666f)
 							{
-								Senpai.CharacterAnimation.CrossFade(text);
-								EventSubtitle.text = "I understand being a few minutes late, but this is just too much...";
+								Debug.Log("This line of code just fired.");
 								Impatient = true;
+								if (Phase == 0)
+								{
+									Sabotage();
+									EndPhase = SpeechText.Length;
+									SpeechClip = SabotagedSpeechClip;
+									PopulateSpeechTimes(SabotagedSpeechClip, SabobtagedSpeechTime);
+									Phase++;
+								}
+								else
+								{
+									Senpai.CharacterAnimation.CrossFade(text);
+									EventSubtitle.text = "I understand being a few minutes late, but this is just too much...";
+								}
 							}
 						}
 						else if (Senpai.CharacterAnimation[text].time >= Senpai.CharacterAnimation[text].length)
@@ -1981,7 +1993,10 @@ public class GenericRivalEventScript : MonoBehaviour
 				}
 				else
 				{
-					Speaker[SpeakerID[SpeechPhase]].CharacterAnimation.CrossFade(Speaker[SpeakerID[SpeechPhase]].AnimationNames[2]);
+					if (Speaker[SpeakerID[SpeechPhase]] != null)
+					{
+						Speaker[SpeakerID[SpeechPhase]].CharacterAnimation.CrossFade(Speaker[SpeakerID[SpeechPhase]].AnimationNames[2]);
+					}
 					SpeechPhase++;
 				}
 			}
@@ -2042,6 +2057,7 @@ public class GenericRivalEventScript : MonoBehaviour
 		else if (Distance - 4f < 16f)
 		{
 			EventSubtitle.transform.localScale = Vector3.zero;
+			Debug.Log("Player is too far away for subtitle to be displaying right now...");
 		}
 	}
 

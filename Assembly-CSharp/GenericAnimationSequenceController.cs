@@ -265,6 +265,8 @@ public class GenericAnimationSequenceController : MonoBehaviour
 
 	public AudioSource[] Fountain;
 
+	public UniformSetterScript UniformSetter;
+
 	public DynamicBoneCollider HeadCollider;
 
 	public UISprite SkipCircle;
@@ -407,6 +409,7 @@ public class GenericAnimationSequenceController : MonoBehaviour
 						Yandere.MyRenderer.materials[Yandere.SkinID].mainTexture = Yandere.SkinTextures[Yandere.SkinColor];
 						Yandere.Stockings = Yandere.JSON.Students[Yandere.StudentID].Stockings;
 						Yandere.PutOnStockings();
+						UniformSetter.SetFemaleUniform();
 					}
 				}
 				else
@@ -496,19 +499,16 @@ public class GenericAnimationSequenceController : MonoBehaviour
 			{
 				playbackSpeed = SnapPlaybackSpeed(playbackSpeed + 0.5f);
 				ApplyTimeScale(playbackSpeed);
-				Debug.Log($"[GenericAnimationHandler][Debug] TimeScale increased to {playbackSpeed:F2}");
 			}
 			if (Input.GetKeyDown(KeyCode.Minus) || Input.GetKeyDown(KeyCode.KeypadMinus))
 			{
 				playbackSpeed = SnapPlaybackSpeed(playbackSpeed - 0.5f);
 				ApplyTimeScale(playbackSpeed);
-				Debug.Log($"[GenericAnimationHandler][Debug] TimeScale decreased to {playbackSpeed:F2}");
 			}
 			if (Input.GetKeyDown(KeyCode.Backspace))
 			{
 				playbackSpeed = 1f;
 				ApplyTimeScale(playbackSpeed);
-				Debug.Log("[GenericAnimationHandler][Debug] TimeScale reset to 1.0");
 			}
 			if (Input.GetKeyDown(KeyCode.Space))
 			{
@@ -601,7 +601,6 @@ public class GenericAnimationSequenceController : MonoBehaviour
 				targetDOFFocusDistance = Vector3.Distance(mainCamera.transform.position, currentDOFTarget.position);
 				isDOFTransitioning = true;
 				dOFTargetFrame.triggered = true;
-				Debug.Log($"[DOF] Switching target -> sequence {dOFTargetFrame.sequenceIndex} frame {dOFTargetFrame.frame}: {currentDOFTarget.name}. Transition start:{dofTransitionStartDistance:F2} target:{targetDOFFocusDistance:F2}");
 			}
 			else
 			{
@@ -964,20 +963,19 @@ public class GenericAnimationSequenceController : MonoBehaviour
 			audioSource.clip = sequenceAudioClips[index];
 			audioSource.Play();
 		}
-		if (!useCameraSequence)
+		if (useCameraSequence)
 		{
-			foreach (CameraAnimationEntry cameraAnimation in cameraAnimations)
+			return;
+		}
+		foreach (CameraAnimationEntry cameraAnimation in cameraAnimations)
+		{
+			if (cameraAnimation.sequenceIndex == index && cameraAnimation.rigAnimation != null && !string.IsNullOrEmpty(cameraAnimation.animationName) && cameraAnimation.rigAnimation.GetClip(cameraAnimation.animationName) != null)
 			{
-				if (cameraAnimation.sequenceIndex == index && cameraAnimation.rigAnimation != null && !string.IsNullOrEmpty(cameraAnimation.animationName) && cameraAnimation.rigAnimation.GetClip(cameraAnimation.animationName) != null)
-				{
-					cameraAnimation.rigAnimation.Stop();
-					cameraAnimation.rigAnimation[cameraAnimation.animationName].wrapMode = WrapMode.Once;
-					cameraAnimation.rigAnimation.Play(cameraAnimation.animationName);
-					Debug.Log($"[CameraAnimation] Playing animation '{cameraAnimation.animationName}' on '{cameraAnimation.rigAnimation.gameObject.name}' for sequence {index}");
-				}
+				cameraAnimation.rigAnimation.Stop();
+				cameraAnimation.rigAnimation[cameraAnimation.animationName].wrapMode = WrapMode.Once;
+				cameraAnimation.rigAnimation.Play(cameraAnimation.animationName);
 			}
 		}
-		Debug.Log($"[PlaySequence] Started sequence {index}");
 	}
 
 	private void UpdateCamera(int currentFrame)
@@ -1013,8 +1011,7 @@ public class GenericAnimationSequenceController : MonoBehaviour
 			{
 				ApplyVisibility(frameVisibilityTrigger);
 				frameVisibilityTrigger.triggered = true;
-				string arg = (frameVisibilityTrigger.visible ? "ENABLED" : "DISABLED");
-				Debug.Log($"[VisibilityTrigger] \"{frameVisibilityTrigger.name}\" at Frame:{frameVisibilityTrigger.frame} → {arg}");
+				_ = frameVisibilityTrigger.visible;
 			}
 		}
 		foreach (CharacterAnimation character in characters)
@@ -1110,7 +1107,6 @@ public class GenericAnimationSequenceController : MonoBehaviour
 					}
 					subtitle.triggered = true;
 					flag = true;
-					Debug.Log($"[Subtitle] {subtitleSequence.name} → Frame:{subtitle.frame} → \"{subtitle.text}\"");
 				}
 			}
 		}
@@ -1153,7 +1149,6 @@ public class GenericAnimationSequenceController : MonoBehaviour
 		{
 			debugSubtitleDisplay.text = "";
 		}
-		Debug.Log("[Reset] All subtitles reset");
 	}
 
 	private void ResetDOFTargets()

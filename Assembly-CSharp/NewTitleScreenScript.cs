@@ -316,7 +316,6 @@ public class NewTitleScreenScript : MonoBehaviour
 		GameGlobals.TikTok = false;
 		if (GameGlobals.CensorBlood)
 		{
-			Debug.Log("GameGlobals.CensorBlood is " + GameGlobals.CensorBlood + ", so we're assigning the CensorFlowers texture now.");
 			BloodProjector.material = CensorMaterial;
 		}
 		NewSettings.Start();

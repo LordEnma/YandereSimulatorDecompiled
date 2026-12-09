@@ -617,6 +617,11 @@ public class CosmeticScript : MonoBehaviour
 	{
 		RememberInvertHair = false;
 		InvertHair = false;
+		if (JSON == null)
+		{
+			Debug.Log("For some reason, this script's JSON was null.");
+			JSON = GameObject.Find("JSON").GetComponent<JsonScript>();
+		}
 		if (JSON.Misc.InvertHairs.Length != 0 && JSON.Misc.InvertHairs[StudentID] == 1)
 		{
 			InvertHair = true;
@@ -766,12 +771,14 @@ public class CosmeticScript : MonoBehaviour
 				{
 					if (Stockings != "" && Stockings != "None" && SkinColor == 0)
 					{
+						Debug.Log("Student #" + StudentID + ", " + Student.Name + ", is wearing stockings. Time to assign her a skin color.");
 						SkinColor = 2;
 						if (StudentID > 10 && StudentID < 21)
 						{
 							if (StudentID == 13 || StudentID == 15 || StudentID == 16 || StudentID == 18 || StudentID == 19)
 							{
 								SkinColor = 1;
+								Debug.Log("This code ran.");
 							}
 							else if (StudentID == 14 || StudentID == 20)
 							{
@@ -3239,7 +3246,7 @@ public class CosmeticScript : MonoBehaviour
 				{
 					Student.SwimsuitTexture = OsanaSwimsuitTexture;
 				}
-				else if (StudentID == 12 && Bookbag != null && Bookbag.GetComponent<MeshFilter>() != null)
+				if (StudentID > 10 && Bookbag != null && Bookbag.GetComponent<MeshFilter>() != null)
 				{
 					Bookbag.GetComponent<MeshFilter>().mesh = ModernBookBagMesh;
 					Bookbag.GetComponent<Renderer>().material.mainTexture = BookbagTextures[StudentID];
@@ -4849,50 +4856,57 @@ public class CosmeticScript : MonoBehaviour
 
 	public void GrabCustomTextures()
 	{
-		if (!Male)
+		if (CustomUniform != null)
 		{
-			Debug.Log("A female student was just instructed to run GrabCustomTextures().");
-			FemaleUniformTextures[1] = CustomUniform.FemaleUniformTextures[1];
-			FemaleUniformTextures[2] = CustomUniform.FemaleUniformTextures[2];
-			FemaleUniformTextures[3] = CustomUniform.FemaleUniformTextures[3];
-			FemaleUniformTextures[4] = CustomUniform.FemaleUniformTextures[4];
-			FemaleCasualTextures[1] = CustomUniform.FemaleCasualTextures[1];
-			FemaleCasualTextures[2] = CustomUniform.FemaleCasualTextures[2];
-			FemaleCasualTextures[3] = CustomUniform.FemaleCasualTextures[3];
-			FemaleCasualTextures[4] = CustomUniform.FemaleCasualTextures[4];
-			FemaleSocksTextures[1] = CustomUniform.FemaleSocksTextures[1];
-			FemaleSocksTextures[2] = CustomUniform.FemaleSocksTextures[2];
-			FemaleSocksTextures[3] = CustomUniform.FemaleSocksTextures[3];
-			FemaleSocksTextures[4] = CustomUniform.FemaleSocksTextures[4];
-			Debug.Log("GrabCustomTextures() is now firing SetFemaleUniform()");
-			SetFemaleUniform();
+			if (!Male)
+			{
+				Debug.Log("A female student was just instructed to run GrabCustomTextures().");
+				FemaleUniformTextures[1] = CustomUniform.FemaleUniformTextures[1];
+				FemaleUniformTextures[2] = CustomUniform.FemaleUniformTextures[2];
+				FemaleUniformTextures[3] = CustomUniform.FemaleUniformTextures[3];
+				FemaleUniformTextures[4] = CustomUniform.FemaleUniformTextures[4];
+				FemaleCasualTextures[1] = CustomUniform.FemaleCasualTextures[1];
+				FemaleCasualTextures[2] = CustomUniform.FemaleCasualTextures[2];
+				FemaleCasualTextures[3] = CustomUniform.FemaleCasualTextures[3];
+				FemaleCasualTextures[4] = CustomUniform.FemaleCasualTextures[4];
+				FemaleSocksTextures[1] = CustomUniform.FemaleSocksTextures[1];
+				FemaleSocksTextures[2] = CustomUniform.FemaleSocksTextures[2];
+				FemaleSocksTextures[3] = CustomUniform.FemaleSocksTextures[3];
+				FemaleSocksTextures[4] = CustomUniform.FemaleSocksTextures[4];
+				Debug.Log("GrabCustomTextures() is now firing SetFemaleUniform()");
+				SetFemaleUniform();
+			}
+			else
+			{
+				Debug.Log("A male student was just instructed to run GrabCustomTextures().");
+				MaleUniformTextures[1] = CustomUniform.MaleUniformTextures[1];
+				MaleUniformTextures[2] = CustomUniform.MaleUniformTextures[2];
+				MaleUniformTextures[3] = CustomUniform.MaleUniformTextures[3];
+				MaleUniformTextures[4] = CustomUniform.MaleUniformTextures[4];
+				MaleCasualTextures[1] = CustomUniform.MaleCasualTextures[1];
+				MaleCasualTextures[2] = CustomUniform.MaleCasualTextures[2];
+				MaleCasualTextures[3] = CustomUniform.MaleCasualTextures[3];
+				MaleCasualTextures[4] = CustomUniform.MaleCasualTextures[4];
+				MaleSocksTextures[1] = CustomUniform.MaleSocksTextures[1];
+				MaleSocksTextures[2] = CustomUniform.MaleSocksTextures[2];
+				MaleSocksTextures[3] = CustomUniform.MaleSocksTextures[3];
+				MaleSocksTextures[4] = CustomUniform.MaleSocksTextures[4];
+				Debug.Log("GrabCustomTextures() is now firing SetMaleUniform()");
+				SetMaleUniform();
+			}
+			if (Student.ShoeRemoval != null)
+			{
+				Student.ShoeRemoval.OutdoorShoes = CasualTexture;
+				Student.ShoeRemoval.IndoorShoes = UniformTexture;
+				Student.ShoeRemoval.TargetShoes = UniformTexture;
+				Student.ShoeRemoval.Socks = SocksTexture;
+			}
+			Student.UniformTexture = CasualTexture;
 		}
 		else
 		{
-			Debug.Log("A male student was just instructed to run GrabCustomTextures().");
-			MaleUniformTextures[1] = CustomUniform.MaleUniformTextures[1];
-			MaleUniformTextures[2] = CustomUniform.MaleUniformTextures[2];
-			MaleUniformTextures[3] = CustomUniform.MaleUniformTextures[3];
-			MaleUniformTextures[4] = CustomUniform.MaleUniformTextures[4];
-			MaleCasualTextures[1] = CustomUniform.MaleCasualTextures[1];
-			MaleCasualTextures[2] = CustomUniform.MaleCasualTextures[2];
-			MaleCasualTextures[3] = CustomUniform.MaleCasualTextures[3];
-			MaleCasualTextures[4] = CustomUniform.MaleCasualTextures[4];
-			MaleSocksTextures[1] = CustomUniform.MaleSocksTextures[1];
-			MaleSocksTextures[2] = CustomUniform.MaleSocksTextures[2];
-			MaleSocksTextures[3] = CustomUniform.MaleSocksTextures[3];
-			MaleSocksTextures[4] = CustomUniform.MaleSocksTextures[4];
-			Debug.Log("GrabCustomTextures() is now firing SetMaleUniform()");
-			SetMaleUniform();
+			Debug.Log("Uh-oh, CustomUniform was null. It should exist AND be populated with textures before this code runs.");
 		}
-		if (Student.ShoeRemoval != null)
-		{
-			Student.ShoeRemoval.OutdoorShoes = CasualTexture;
-			Student.ShoeRemoval.IndoorShoes = UniformTexture;
-			Student.ShoeRemoval.TargetShoes = UniformTexture;
-			Student.ShoeRemoval.Socks = SocksTexture;
-		}
-		Student.UniformTexture = CasualTexture;
 	}
 
 	public void KidnappedAdjustments()

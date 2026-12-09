@@ -232,6 +232,12 @@ public class StudentScript : MonoBehaviour
 
 	public Renderer BookRenderer;
 
+	public Transform MorningRivalWitnessSpot;
+
+	public Transform LunchRivalWitnessSpot;
+
+	public Transform AfterRivalWitnessSpot;
+
 	public Transform FollowTargetDestination;
 
 	public Transform LastSuspiciousObject2;
@@ -942,6 +948,8 @@ public class StudentScript : MonoBehaviour
 
 	public bool SlideIn;
 
+	public bool SmeltIt;
+
 	public bool Spawned;
 
 	public bool Stabbed;
@@ -1165,6 +1173,8 @@ public class StudentScript : MonoBehaviour
 	public float RivalDeathTimer;
 
 	public float CuriosityTimer;
+
+	public float TempBlindTimer;
 
 	public float DistractTimer;
 
@@ -2749,6 +2759,8 @@ public class StudentScript : MonoBehaviour
 						}
 						if (StudentManager.Week > 1)
 						{
+							StudentManager.LunchSpots.List[StudentID].position = StudentManager.Week2LunchSpots.List[StudentID].position;
+							StudentManager.LunchSpots.List[StudentID].eulerAngles = StudentManager.Week2LunchSpots.List[StudentID].eulerAngles;
 							Persona = PersonaType.SocialButterfly;
 							ScheduleBlock obj9 = ScheduleBlocks[4];
 							obj9.destination = "LunchSpot";
@@ -3748,8 +3760,9 @@ public class StudentScript : MonoBehaviour
 				Attacher.ArtClub = true;
 				ClubAnim = PaintAnim;
 				DressCode = true;
-				if (StudentManager.Week == 1 && DateGlobals.Weekday == DayOfWeek.Friday)
+				if (StudentManager.Week == 1 && DateGlobals.Weekday == DayOfWeek.Friday && !ClubGlobals.GetClubClosed(ClubType.Art))
 				{
+					Debug.Log("It's Friday, so the art club is changing their club activity to painting the cherry tree.");
 					ScheduleBlock obj33 = ScheduleBlocks[7];
 					obj33.destination = "Paint";
 					obj33.action = "Paint";
@@ -4325,6 +4338,7 @@ public class StudentScript : MonoBehaviour
 				{
 					if (StudentManager.Week == 2 && Clock.Weekday == 1)
 					{
+						Debug.Log("It's Monday on Week 2. Time to update where the Gardening Club spawns into school.");
 						base.transform.position = Vector3.zero;
 						Physics.SyncTransforms();
 						Indoors = true;
@@ -4826,12 +4840,20 @@ public class StudentScript : MonoBehaviour
 				if (Bullied || StudentID == StudentManager.VictimID)
 				{
 					Debug.Log("The student who reached this code is bullied.");
-					ScheduleBlock obj = ScheduleBlocks[Phase];
-					obj.destination = "Locker";
-					obj.action = "Shoes";
-					GetDestinations();
-					CurrentDestination = Destinations[Phase];
-					Pathfinding.target = Destinations[Phase];
+					bool flag = false;
+					if (!StudentManager.Eighties && StudentID == 12)
+					{
+						flag = true;
+					}
+					if (!flag)
+					{
+						ScheduleBlock obj = ScheduleBlocks[Phase];
+						obj.destination = "Locker";
+						obj.action = "Shoes";
+						GetDestinations();
+						CurrentDestination = Destinations[Phase];
+						Pathfinding.target = Destinations[Phase];
+					}
 				}
 				if (Leaving)
 				{
@@ -5070,8 +5092,9 @@ public class StudentScript : MonoBehaviour
 					}
 					GetDestinations();
 				}
-				if (!StudentManager.ReactedToGameLeader && Actions[Phase] == StudentActionType.Bully && !StudentManager.Bully)
+				if (!StudentManager.ReactedToGameLeader && Actions[Phase] == StudentActionType.Bully && StudentManager.Week == 1 && !StudentManager.Bully && !LunchRivalWitness)
 				{
+					Debug.Log("This bully character is going to completely ignore whatever they were supposed to be doing and go Sunbathe instead.");
 					ScheduleBlock obj4 = ScheduleBlocks[4];
 					obj4.destination = "Sunbathe";
 					obj4.action = "Sunbathe";
@@ -5174,6 +5197,8 @@ public class StudentScript : MonoBehaviour
 				}
 				if (GoAway)
 				{
+					Debug.Log(Name + "'s OriginalSprintAnim is: " + OriginalSprintAnim);
+					Debug.Log(Name + "'s SprintAnim is: " + SprintAnim);
 					SprintAnim = OriginalSprintAnim;
 					GoAway = false;
 				}
@@ -5401,10 +5426,7 @@ public class StudentScript : MonoBehaviour
 						StudentManager.RivalBookBag.gameObject.SetActive(value: false);
 						StudentManager.RivalBookBag.Prompt.Hide();
 						StudentManager.RivalBookBag.Prompt.enabled = false;
-						if (StudentManager.Eighties)
-						{
-							BookBag.SetActive(value: true);
-						}
+						BookBag.SetActive(value: true);
 					}
 					else if (Clock.Period == 4 && CurrentAction == StudentActionType.Read && !StudentManager.RivalBookBag.BorrowedBook)
 					{
@@ -5508,7 +5530,6 @@ public class StudentScript : MonoBehaviour
 						}
 						else
 						{
-							Debug.Log("This code is running. 1");
 							TargetDistance = 3.9f;
 						}
 					}
@@ -5541,13 +5562,21 @@ public class StudentScript : MonoBehaviour
 				}
 				if (Bullied && Clock.HourTime > 16f)
 				{
-					Debug.Log("A bullied student should be heading for his locker now.");
-					ScheduleBlock obj6 = ScheduleBlocks[Phase];
-					obj6.destination = "Locker";
-					obj6.action = "Shoes";
-					GetDestinations();
-					CurrentDestination = Destinations[Phase];
-					Pathfinding.target = Destinations[Phase];
+					Debug.Log("A bullied student should be heading for their locker now.");
+					bool flag2 = false;
+					if (!StudentManager.Eighties && StudentID == 12)
+					{
+						flag2 = true;
+					}
+					if (!flag2)
+					{
+						ScheduleBlock obj6 = ScheduleBlocks[Phase];
+						obj6.destination = "Locker";
+						obj6.action = "Shoes";
+						GetDestinations();
+						CurrentDestination = Destinations[Phase];
+						Pathfinding.target = Destinations[Phase];
+					}
 				}
 				if (StudentManager.CustomMode)
 				{
@@ -5574,12 +5603,12 @@ public class StudentScript : MonoBehaviour
 			}
 			if (MeetTime > 0f)
 			{
-				bool flag = false;
+				bool flag3 = false;
 				if (MyPlate != null && MyPlate.parent == RightHand)
 				{
-					flag = true;
+					flag3 = true;
 				}
-				if (!InEvent && Clock.HourTime > MeetTime && !flag && Schoolwear != 0 && Schoolwear != 2)
+				if (!InEvent && Clock.HourTime > MeetTime && !flag3 && Schoolwear != 0 && Schoolwear != 2)
 				{
 					if (Follower != null)
 					{
@@ -6034,7 +6063,7 @@ public class StudentScript : MonoBehaviour
 				}
 				if (CurrentDestination != null)
 				{
-					bool flag2 = false;
+					bool flag4 = false;
 					if ((Actions[Phase] == StudentActionType.Sleuth && StudentManager.SleuthPhase == 3 && !Meeting) || Actions[Phase] == StudentActionType.Stalk || (Actions[Phase] == StudentActionType.Relax && CuriosityPhase == 1) || (Actions[Phase] == StudentActionType.Guard && !Meeting) || (CurrentAction == StudentActionType.Follow && FollowTarget != null && FollowTarget.CurrentAction == StudentActionType.SearchPatrol))
 					{
 						if (!StudentManager.Eighties && StudentID == 11)
@@ -6042,7 +6071,7 @@ public class StudentScript : MonoBehaviour
 							Debug.Log("Rival #1 believes that she should ''StopEarly''.");
 						}
 						TargetDistance = 2f;
-						flag2 = true;
+						flag4 = true;
 					}
 					else if (Infatuated && CurrentAction == StudentActionType.Admire)
 					{
@@ -6073,7 +6102,7 @@ public class StudentScript : MonoBehaviour
 								TargetDistance = 3.9f;
 							}
 						}
-						flag2 = true;
+						flag4 = true;
 					}
 					if (Actions[Phase] == StudentActionType.Follow)
 					{
@@ -6093,7 +6122,7 @@ public class StudentScript : MonoBehaviour
 							}
 						}
 					}
-					else if (!flag2)
+					else if (!flag4)
 					{
 						MoveTowardsTarget(CurrentDestination.position);
 						if (Quaternion.Angle(base.transform.rotation, CurrentDestination.rotation) > 1f && !StopRotating)
@@ -6193,6 +6222,7 @@ public class StudentScript : MonoBehaviour
 									ChangingBooth.Student = this;
 									ChangingBooth.CheckYandereClub();
 									Obstacle.enabled = false;
+									TemporarilyBlind = true;
 								}
 								CurrentDestination = ChangingBooth.transform;
 								Pathfinding.target = ChangingBooth.transform;
@@ -6217,6 +6247,7 @@ public class StudentScript : MonoBehaviour
 								ChangingBooth.Occupied = true;
 								ChangingBooth.Student = this;
 								ChangingBooth.CheckYandereClub();
+								TemporarilyBlind = true;
 							}
 							CurrentDestination = ChangingBooth.transform;
 							Pathfinding.target = ChangingBooth.transform;
@@ -6254,7 +6285,7 @@ public class StudentScript : MonoBehaviour
 							}
 							else if (Actions[Phase] == StudentActionType.Socializing || (Actions[Phase] == StudentActionType.Follow && FollowTarget != null && FollowTarget.Actions[Phase] != StudentActionType.Clean && FollowTargetDistance < 1f && !FollowTarget.Alone && !FollowTarget.InEvent && !FollowTarget.Talking && !FollowTarget.Meeting && !FollowTarget.Confessing && FollowTarget.DistanceToDestination < 1f))
 							{
-								bool flag3 = false;
+								bool flag5 = false;
 								if (FollowTarget != null)
 								{
 									if ((!FollowTarget.Alive && FollowTarget.Ragdoll.Concealed) || (!FollowTarget.Alive && !FollowTarget.gameObject.activeInHierarchy))
@@ -6262,7 +6293,7 @@ public class StudentScript : MonoBehaviour
 										if (base.transform.position.y > -1f)
 										{
 											RaibaruCannotFindOsana();
-											flag3 = true;
+											flag5 = true;
 										}
 									}
 									else if (FollowTarget.CameraReacting)
@@ -6316,9 +6347,9 @@ public class StudentScript : MonoBehaviour
 										{
 											if (!Phoneless && TrueAlone)
 											{
+												CharacterAnimation.CrossFade("delinquentTexting_00");
 												if (!SmartPhone.activeInHierarchy)
 												{
-													CharacterAnimation.CrossFade("delinquentTexting_00");
 													SmartPhone.SetActive(value: true);
 													SpeechLines.Stop();
 												}
@@ -6359,7 +6390,7 @@ public class StudentScript : MonoBehaviour
 										{
 											if (!Phoneless)
 											{
-												if (!flag3)
+												if (!flag5)
 												{
 													if (FollowTarget != null)
 													{
@@ -6669,7 +6700,7 @@ public class StudentScript : MonoBehaviour
 										if (Rival)
 										{
 											LewdPhotos = StudentManager.CommunalLocker.RivalPhone.LewdPhotos;
-											if (DateGlobals.Weekday == DayOfWeek.Monday)
+											if (Yandere.SchemeManager.GetSchemeStage(406) == 7)
 											{
 												Yandere.SchemeManager.SetSchemeStage(406, 8);
 												Yandere.PauseScreen.Schemes.UpdateInstructions();
@@ -8206,7 +8237,7 @@ public class StudentScript : MonoBehaviour
 									if (Rival && StudentManager.Week == 1)
 									{
 										LewdPhotos = StudentManager.CommunalLocker.RivalPhone.LewdPhotos;
-										if (DateGlobals.Weekday == DayOfWeek.Monday)
+										if (Yandere.SchemeManager.GetSchemeStage(406) == 7)
 										{
 											Yandere.SchemeManager.SetSchemeStage(406, 8);
 											Yandere.PauseScreen.Schemes.UpdateInstructions();
@@ -8366,7 +8397,6 @@ public class StudentScript : MonoBehaviour
 								}
 								else if (GraffitiPhase == 3)
 								{
-									Debug.Log("We're stuck here.");
 									if (CharacterAnimation[GenderPrefix + "bullyDesk_00"].time >= CharacterAnimation[GenderPrefix + "bullyDesk_00"].length)
 									{
 										GraffitiPhase++;
@@ -8540,9 +8570,25 @@ public class StudentScript : MonoBehaviour
 									Debug.Log("This code is called when the bullies' victim is missing or dead or busy with an event.");
 									CharacterAnimation.cullingType = AnimationCullingType.BasedOnRenderers;
 									DistanceToDestination = 100f;
-									ScheduleBlock obj17 = ScheduleBlocks[Phase];
-									obj17.destination = "Patrol";
-									obj17.action = "Patrol";
+									ScheduleBlock scheduleBlock3 = ScheduleBlocks[Phase];
+									if (Clock.PresentTime >= 780f)
+									{
+										scheduleBlock3.destination = "LunchSpot";
+										scheduleBlock3.action = "SitAndEatBento";
+										if (LunchRivalWitness)
+										{
+											Debug.Log("This bully is going to go be a LunchRivalWitness now.");
+											scheduleBlock3.destination = "LunchRivalWitnessSpot";
+											scheduleBlock3.action = "SitAndEatBento";
+										}
+										Actions[Phase] = StudentActionType.SitAndEatBento;
+									}
+									else
+									{
+										scheduleBlock3.destination = "Patrol";
+										scheduleBlock3.action = "Patrol";
+										Actions[Phase] = StudentActionType.Patrol;
+									}
 									GetDestinations();
 									CurrentDestination = Destinations[Phase];
 									Pathfinding.target = Destinations[Phase];
@@ -8597,9 +8643,9 @@ public class StudentScript : MonoBehaviour
 									else if (FollowTarget.Routine && !FollowTarget.InEvent && FollowTarget.CurrentAction == StudentActionType.SitAndEatBento && FollowTarget.DistanceToDestination < 1f && !FollowTarget.Meeting)
 									{
 										Debug.Log("Raibaru just changed her destination to lunch.");
-										ScheduleBlock obj18 = ScheduleBlocks[Phase];
-										obj18.destination = "LunchSpot";
-										obj18.action = "SitAndEatBento";
+										ScheduleBlock obj17 = ScheduleBlocks[Phase];
+										obj17.destination = "LunchSpot";
+										obj17.action = "SitAndEatBento";
 										Actions[Phase] = StudentActionType.SitAndEatBento;
 										CurrentAction = StudentActionType.SitAndEatBento;
 										GetDestinations();
@@ -8609,9 +8655,9 @@ public class StudentScript : MonoBehaviour
 									else if (FollowTarget.Routine && !FollowTarget.InEvent && FollowTarget.Phase == 8 && FollowTarget.DistanceToDestination < 1f)
 									{
 										Debug.Log("Raibaru just changed her destination to the lockers.");
-										ScheduleBlock obj19 = ScheduleBlocks[Phase];
-										obj19.destination = "Locker";
-										obj19.action = "Shoes";
+										ScheduleBlock obj18 = ScheduleBlocks[Phase];
+										obj18.destination = "Locker";
+										obj18.action = "Shoes";
 										Actions[Phase] = StudentActionType.ChangeShoes;
 										CurrentAction = StudentActionType.ChangeShoes;
 										GetDestinations();
@@ -8621,10 +8667,10 @@ public class StudentScript : MonoBehaviour
 									else if (FollowTarget.ConfessPhase == 5)
 									{
 										Debug.Log("Raibaru just changed her action to Sketch and her destination to Paint.");
-										ScheduleBlock obj20 = ScheduleBlocks[Phase];
-										obj20.destination = "Paint";
-										obj20.action = "Sketch";
-										obj20.time = 99f;
+										ScheduleBlock obj19 = ScheduleBlocks[Phase];
+										obj19.destination = "Paint";
+										obj19.action = "Sketch";
+										obj19.time = 99f;
 										GetDestinations();
 										CurrentDestination = Destinations[Phase];
 										Pathfinding.target = Destinations[Phase];
@@ -8793,9 +8839,9 @@ public class StudentScript : MonoBehaviour
 									if (SewTimer > 20f)
 									{
 										CharacterAnimation.cullingType = AnimationCullingType.AlwaysAnimate;
-										ScheduleBlock obj21 = ScheduleBlocks[Phase];
-										obj21.destination = "Patrol";
-										obj21.action = "Patrol";
+										ScheduleBlock obj20 = ScheduleBlocks[Phase];
+										obj20.destination = "Patrol";
+										obj20.action = "Patrol";
 										GetDestinations();
 										EmptyHands();
 										PatrolID = 1;
@@ -8809,17 +8855,17 @@ public class StudentScript : MonoBehaviour
 							}
 							else if (Actions[Phase] == StudentActionType.Sunbathe)
 							{
-								bool flag4 = false;
+								bool flag6 = false;
 								if (FollowTarget != null)
 								{
 									Debug.Log(Name + " is sunbathing.");
 									if (!FollowTarget.Alive && FollowTarget.Ragdoll.StopAnimation)
 									{
 										RaibaruCannotFindOsana();
-										flag4 = true;
+										flag6 = true;
 									}
 								}
-								if (!flag4)
+								if (!flag6)
 								{
 									if (SunbathePhase == 0)
 									{
@@ -9062,9 +9108,9 @@ public class StudentScript : MonoBehaviour
 								if (SewTimer < 10f && StudentManager.TaskManager.TaskStatus[8] == 3)
 								{
 									SewTimer += Time.deltaTime;
-									if (SewTimer > 10f)
+									if (SewTimer >= 10f)
 									{
-										UnityEngine.Object.Instantiate(Yandere.PauseScreen.DropsMenu.GetComponent<DropsScript>().InfoChanWindow.Drops[1], new Vector3(28.289f, 0.7718928f, 5.196f), Quaternion.identity);
+										UnityEngine.Object.Instantiate(Yandere.PauseScreen.DropsMenu.GetComponent<DropsScript>().InfoChanWindow.Drops[1], new Vector3(28.285f, 0.7718928f, -0.7033333f), Quaternion.identity);
 									}
 								}
 								if (StudentID == 8 && Clock.GameplayDay == 4 && !BountyCollider.activeInHierarchy)
@@ -9389,9 +9435,9 @@ public class StudentScript : MonoBehaviour
 									MyBento.gameObject.SetActive(value: false);
 									MyBento.Prompt.enabled = false;
 									MyBento.Prompt.Hide();
-									ScheduleBlock obj22 = ScheduleBlocks[Phase];
-									obj22.destination = "LunchSpot";
-									obj22.action = "Eat";
+									ScheduleBlock obj21 = ScheduleBlocks[Phase];
+									obj21.destination = "LunchSpot";
+									obj21.action = "Eat";
 									GetDestinations();
 									Pathfinding.target = Destinations[Phase];
 									CurrentDestination = Destinations[Phase];
@@ -9628,12 +9674,12 @@ public class StudentScript : MonoBehaviour
 								}
 								else if (BakeSalePhase == 0)
 								{
-									bool flag5 = false;
+									bool flag7 = false;
 									if (StudentID != 12 && StudentManager.Students[12].BakeSalePhase == 0 && StudentManager.Students[12].ClubTimer == 0f)
 									{
-										flag5 = true;
+										flag7 = true;
 									}
-									if (StudentID == 12 || !flag5)
+									if (StudentID == 12 || !flag7)
 									{
 										CharacterAnimation.CrossFade(PrepareFoodAnim);
 										ClubTimer += Time.deltaTime;
@@ -9937,6 +9983,8 @@ public class StudentScript : MonoBehaviour
 								Debug.Log("This code is only called after a character has spent 10 seconds standing in a 'Go Away'' spot.");
 								CurrentDestination = Destinations[Phase];
 								Pathfinding.target = Destinations[Phase];
+								Debug.Log(Name + "'s OriginalSprintAnim is: " + OriginalSprintAnim);
+								Debug.Log(Name + "'s SprintAnim is: " + SprintAnim);
 								SprintAnim = OriginalSprintAnim;
 								GoAwayTimer = 0f;
 								GoAway = false;
@@ -10738,18 +10786,18 @@ public class StudentScript : MonoBehaviour
 										{
 											if (!Yandere.Struggling && !Yandere.StruggleBar.gameObject.activeInHierarchy && Yandere.RPGCamera.enabled)
 											{
-												bool flag6 = false;
+												bool flag8 = false;
 												if (!StudentManager.ChallengeManager.InvincibleRaibaru && Yandere.PhysicalGrade + Yandere.Class.PhysicalBonus > 0)
 												{
 													Debug.Log("Player meets the criteria to have a physical struggle with Raibaru.");
-													flag6 = true;
+													flag8 = true;
 												}
 												if (Strength == 7)
 												{
 													Debug.Log(Name + " is calling Spray() from this place in the code.");
 													Spray();
 												}
-												else if (Strength == 9 && !flag6)
+												else if (Strength == 9 && !flag8)
 												{
 													Debug.Log(Name + " is calling InvincibleTakedown() from this place in the code.");
 													InvincibleTakedown();
@@ -11159,13 +11207,13 @@ public class StudentScript : MonoBehaviour
 								{
 									if (!Yandere.Dumping && !Yandere.Attacking && !Yandere.Struggling && !Yandere.BusyMurdering)
 									{
-										bool flag7 = false;
+										bool flag9 = false;
 										if (!StudentManager.ChallengeManager.InvincibleRaibaru && Yandere.PhysicalGrade + Yandere.Class.PhysicalBonus > 0)
 										{
 											Debug.Log("Player meets the criteria to have a physical struggle with Raibaru.");
-											flag7 = true;
+											flag9 = true;
 										}
-										if (Strength >= 9 && !flag7)
+										if (Strength >= 9 && !flag9)
 										{
 											Debug.Log("A protective student is calling InvincibleTakedown() now.");
 											InvincibleTakedown();
@@ -11296,6 +11344,10 @@ public class StudentScript : MonoBehaviour
 														else if (MyReporter.WitnessedBloodPool || MyReporter.WitnessedLimb || MyReporter.WitnessedWeapon)
 														{
 															Debug.Log("Setting BloodReporter's destination to BloodLocation.");
+															if (StudentManager.BloodLocation.position == Vector3.zero)
+															{
+																MyReporter.DetermineBloodLocation();
+															}
 															StudentManager.BloodReporter.CurrentDestination = StudentManager.BloodLocation;
 															StudentManager.BloodReporter.Pathfinding.target = StudentManager.BloodLocation;
 															CurrentDestination = StudentManager.BloodLocation;
@@ -11351,20 +11403,20 @@ public class StudentScript : MonoBehaviour
 												}
 												PromptScript component = BloodPool.GetComponent<PromptScript>();
 												WeaponScript component2 = BloodPool.GetComponent<WeaponScript>();
-												bool flag8 = false;
+												bool flag10 = false;
 												if (component2 != null)
 												{
 													if (component2.BroughtFromHome)
 													{
 														Debug.Log("This weapon was brought from home!");
-														flag8 = true;
+														flag10 = true;
 													}
 													else
 													{
 														Debug.Log("This weapon was not brought from home.");
 													}
 												}
-												if (component != null && !flag8)
+												if (component != null && !flag10)
 												{
 													Debug.Log("Disabling an object's prompt.");
 													component.Hide();
@@ -11661,17 +11713,17 @@ public class StudentScript : MonoBehaviour
 									}
 									else if (!Yandere.Dumping && !Yandere.Attacking && !Yandere.DelinquentFighting)
 									{
-										bool flag9 = false;
+										bool flag11 = false;
 										if (Yandere.Class.PhysicalGrade + Yandere.Class.PhysicalBonus > 0)
 										{
-											flag9 = true;
+											flag11 = true;
 										}
 										Debug.Log("StudentManager.ChallengeManager.InvincibleRaibaru is: " + StudentManager.ChallengeManager.InvincibleRaibaru);
 										if (Strength == 9 && StudentManager.ChallengeManager.InvincibleRaibaru)
 										{
-											flag9 = false;
+											flag11 = false;
 										}
-										if (((Yandere.Armed & flag9) && Yandere.EquippedWeapon.Type == WeaponType.Knife) || (Yandere.Club == ClubType.MartialArts && Yandere.Armed && Yandere.EquippedWeapon.Type == WeaponType.Knife) || (flag9 && Yandere.Weapon[1] != null && Yandere.Weapon[1].Type == WeaponType.Knife && !Yandere.Weapon[1].Broken) || (flag9 && Yandere.Weapon[2] != null && Yandere.Weapon[2].Type == WeaponType.Knife && !Yandere.Weapon[2].Broken))
+										if (((Yandere.Armed & flag11) && Yandere.EquippedWeapon.Type == WeaponType.Knife) || (Yandere.Club == ClubType.MartialArts && Yandere.Armed && Yandere.EquippedWeapon.Type == WeaponType.Knife) || (flag11 && Yandere.Weapon[1] != null && Yandere.Weapon[1].Type == WeaponType.Knife && !Yandere.Weapon[1].Broken) || (flag11 && Yandere.Weapon[2] != null && Yandere.Weapon[2].Type == WeaponType.Knife && !Yandere.Weapon[2].Broken))
 										{
 											Debug.Log("Yandere-chan is in a state that allows her to enter struggles with teachers, so this teacher is changing into the ''Heroic'' Persona to have a struggle.");
 											Persona = PersonaType.Heroic;
@@ -12247,9 +12299,9 @@ public class StudentScript : MonoBehaviour
 									if (!LightSwitch.Flicker)
 									{
 										CharacterAnimation["f02_electrocution_00"].speed = 0.85f;
-										GameObject obj23 = UnityEngine.Object.Instantiate(LightSwitch.Electricity, base.transform.position, Quaternion.identity);
-										obj23.transform.parent = Bones[1].transform;
-										obj23.transform.localPosition = Vector3.zero;
+										GameObject obj22 = UnityEngine.Object.Instantiate(LightSwitch.Electricity, base.transform.position, Quaternion.identity);
+										obj22.transform.parent = Bones[1].transform;
+										obj22.transform.localPosition = Vector3.zero;
 										Subtitle.UpdateLabel(SubtitleType.LightSwitchReaction, 3, 0f);
 										LightSwitch.GetComponent<AudioSource>().clip = LightSwitch.Flick[2];
 										LightSwitch.Flicker = true;
@@ -12557,12 +12609,12 @@ public class StudentScript : MonoBehaviour
 				HuntTimer += Time.deltaTime;
 				if (HuntTimer > 1f && base.transform.position.x < 22f && base.transform.position.x > -22f)
 				{
-					GameObject obj24 = UnityEngine.Object.Instantiate(AlarmDisc, base.transform.position + Vector3.up, Quaternion.identity);
-					obj24.GetComponent<AlarmDiscScript>().Originator = this;
-					obj24.GetComponent<AlarmDiscScript>().Shocking = true;
-					obj24.GetComponent<AlarmDiscScript>().NoScream = true;
-					obj24.GetComponent<AlarmDiscScript>().Silent = true;
-					obj24.GetComponent<AlarmDiscScript>().Slave = true;
+					GameObject obj23 = UnityEngine.Object.Instantiate(AlarmDisc, base.transform.position + Vector3.up, Quaternion.identity);
+					obj23.GetComponent<AlarmDiscScript>().Originator = this;
+					obj23.GetComponent<AlarmDiscScript>().Shocking = true;
+					obj23.GetComponent<AlarmDiscScript>().NoScream = true;
+					obj23.GetComponent<AlarmDiscScript>().Silent = true;
+					obj23.GetComponent<AlarmDiscScript>().Slave = true;
 					HuntTimer = 0f;
 				}
 				if (HuntTarget != null)
@@ -12728,15 +12780,15 @@ public class StudentScript : MonoBehaviour
 									{
 										HuntTarget.DropMisplacedWeapon();
 									}
-									bool flag10 = false;
+									bool flag12 = false;
 									foreach (Transform item in HuntTarget.ItemParent)
 									{
 										if (item.gameObject.activeSelf)
 										{
-											flag10 = true;
+											flag12 = true;
 										}
 									}
-									if (flag10)
+									if (flag12)
 									{
 										HuntTarget.EmptyHands();
 									}
@@ -12895,9 +12947,9 @@ public class StudentScript : MonoBehaviour
 									{
 										if (CharacterAnimation[MurderSuicideAnim].time >= 3.3f)
 										{
-											GameObject obj25 = UnityEngine.Object.Instantiate(Ragdoll.BloodPoolSpawner.BloodPool, base.transform.position + base.transform.up * 0.021f + base.transform.forward, Quaternion.identity);
-											obj25.transform.localEulerAngles = new Vector3(90f, UnityEngine.Random.Range(0f, 360f), 0f);
-											obj25.transform.parent = Police.BloodParent;
+											GameObject obj24 = UnityEngine.Object.Instantiate(Ragdoll.BloodPoolSpawner.BloodPool, base.transform.position + base.transform.up * 0.021f + base.transform.forward, Quaternion.identity);
+											obj24.transform.localEulerAngles = new Vector3(90f, UnityEngine.Random.Range(0f, 360f), 0f);
+											obj24.transform.parent = Police.BloodParent;
 											MyWeapon.Victims[HuntTarget.StudentID] = true;
 											MyWeapon.Blood.enabled = true;
 											MyWeapon.StainWithBlood();
@@ -13478,39 +13530,44 @@ public class StudentScript : MonoBehaviour
 				if (PatrolTimer >= CharacterAnimation[DiscoverPhoneAnim].length)
 				{
 					Debug.Log(Name + " is now attempting to return to her previous routine.");
-					ScheduleBlock scheduleBlock3 = ScheduleBlocks[2];
-					scheduleBlock3.destination = "Hangout";
-					scheduleBlock3.action = "Hangout";
+					ScheduleBlock scheduleBlock4 = ScheduleBlocks[2];
+					scheduleBlock4.destination = "Hangout";
+					scheduleBlock4.action = "Hangout";
 					if (Club == ClubType.Cooking || Club == ClubType.MartialArts)
 					{
-						scheduleBlock3.destination = "Club";
-						scheduleBlock3.action = "Club";
+						scheduleBlock4.destination = "Club";
+						scheduleBlock4.action = "Club";
 					}
 					if (Club == ClubType.LightMusic)
 					{
-						scheduleBlock3.destination = "Practice";
-						scheduleBlock3.action = "Practice";
+						scheduleBlock4.destination = "Practice";
+						scheduleBlock4.action = "Practice";
 					}
-					ScheduleBlock obj26 = ScheduleBlocks[4];
-					obj26.destination = "LunchSpot";
-					obj26.action = "Eat";
+					ScheduleBlock obj25 = ScheduleBlocks[4];
+					obj25.destination = "LunchSpot";
+					obj25.action = "Eat";
 					if (ScheduleBlocks.Length > 7)
 					{
-						ScheduleBlock obj27 = ScheduleBlocks[7];
-						obj27.destination = "Hangout";
-						obj27.action = "Hangout";
+						ScheduleBlock obj26 = ScheduleBlocks[7];
+						obj26.destination = "Hangout";
+						obj26.action = "Hangout";
 					}
-					Debug.Log("ScheduleBlocks[2].destination is: " + ScheduleBlocks[2].destination);
+					Debug.Log("ScheduleBlocks[2].destination was: " + ScheduleBlocks[2].destination);
 					RestoreOriginalScheduleBlocks();
 					RestoreOriginalActions();
+					if (Actions[Phase] == StudentActionType.AtLocker)
+					{
+						Debug.Log("This student's current Action is to stand at their locker, so we're going to advance forward to the next Phase.");
+						Phase++;
+					}
 					if (ScheduleBlocks[2].action == "Graffiti" || Actions[2] == StudentActionType.Graffiti || CurrentAction == StudentActionType.Graffiti)
 					{
 						Debug.Log("Student #" + StudentID + ", " + Name + ", just added ''Graffiti'' to her schedule.");
 						if (!StudentManager.Bully)
 						{
 							Debug.Log("However, there is nobody to bully! Changing routine to patrol, instead.");
-							scheduleBlock3.destination = "Patrol";
-							scheduleBlock3.action = "Patrol";
+							scheduleBlock4.destination = "Patrol";
+							scheduleBlock4.action = "Patrol";
 						}
 					}
 					Debug.Log("And now, ScheduleBlocks[2].destination is: " + ScheduleBlocks[2].destination);
@@ -13543,6 +13600,7 @@ public class StudentScript : MonoBehaviour
 					{
 						SmartPhone.SetActive(value: true);
 					}
+					Debug.Log("The student who just found their phone is now on Phase: " + Phase);
 				}
 			}
 			if (Shoving)
@@ -13996,12 +14054,12 @@ public class StudentScript : MonoBehaviour
 					if (SnackTimer > 10f)
 					{
 						UnityEngine.Object.Destroy(BagOfChips);
-						bool flag11 = false;
+						bool flag13 = false;
 						if (StudentManager.Week == 1 && !StudentManager.Eighties && !StudentManager.MissionMode && StudentID == 11)
 						{
-							flag11 = true;
+							flag13 = true;
 						}
-						if (!flag11)
+						if (!flag13)
 						{
 							StudentManager.GetNearestFountain(this);
 							if (Persona == PersonaType.Protective)
@@ -14134,14 +14192,14 @@ public class StudentScript : MonoBehaviour
 				{
 					if (Vector3.Distance(base.transform.position, new Vector3(BloodPool.position.x, base.transform.position.y, BloodPool.position.z)) < 1f)
 					{
-						bool flag12 = false;
+						bool flag14 = false;
 						if (BloodPool == null || (WitnessedWeapon && BloodPool.parent != null) || (WitnessedBloodPool && BloodPool.parent == Yandere.RightHand) || (WitnessedWeapon && (bool)BloodPool.GetComponent<WeaponScript>().Returner))
 						{
 							Debug.Log("ForgetAboutBloodPool() was called from this place in the code. 0");
 							ForgetAboutBloodPool();
-							flag12 = true;
+							flag14 = true;
 						}
-						if (!flag12)
+						if (!flag14)
 						{
 							CharacterAnimation.cullingType = AnimationCullingType.AlwaysAnimate;
 							CharacterAnimation[InspectBloodAnim].speed = 1f;
@@ -14151,29 +14209,29 @@ public class StudentScript : MonoBehaviour
 							Distracted = true;
 							if (CharacterAnimation[InspectBloodAnim].time >= CharacterAnimation[InspectBloodAnim].length || Persona == PersonaType.Strict)
 							{
-								bool flag13 = false;
-								bool flag14 = false;
 								bool flag15 = false;
+								bool flag16 = false;
+								bool flag17 = false;
 								if ((Club == ClubType.Cooking && CurrentAction == StudentActionType.ClubAction) || (StudentID == 15 && StudentManager.Eighties))
 								{
-									flag14 = true;
+									flag16 = true;
 								}
 								if (CurrentAction == StudentActionType.SitAndEatBento)
 								{
-									flag15 = true;
+									flag17 = true;
 								}
 								if (WitnessedWeapon)
 								{
-									bool flag16 = false;
+									bool flag18 = false;
 									if (!Teacher && BloodPool.GetComponent<WeaponScript>().Metal && StudentManager.MetalDetectors)
 									{
-										flag16 = true;
+										flag18 = true;
 									}
 									if (Schoolwear == 2)
 									{
-										flag13 = true;
+										flag15 = true;
 									}
-									if (!WitnessedBloodyWeapon && StudentID > 1 && !flag16 && CurrentAction != StudentActionType.SitAndTakeNotes && Indoors && !flag14 && Club != ClubType.Delinquent && !flag13 && !flag15 && !BloodPool.GetComponent<WeaponScript>().Dangerous && BloodPool.GetComponent<WeaponScript>().Returner == null && BloodPool.GetComponent<WeaponScript>().Origin != null)
+									if (!WitnessedBloodyWeapon && StudentID > 1 && !flag18 && CurrentAction != StudentActionType.SitAndTakeNotes && Indoors && !flag16 && Club != ClubType.Delinquent && !flag15 && !flag17 && !BloodPool.GetComponent<WeaponScript>().Dangerous && BloodPool.GetComponent<WeaponScript>().Returner == null && BloodPool.GetComponent<WeaponScript>().Origin != null)
 									{
 										Debug.Log(Name + " is now picking up a weapon with intent to return it to its original location.");
 										CharacterAnimation[PickUpAnim].time = 0f;
@@ -14250,12 +14308,12 @@ public class StudentScript : MonoBehaviour
 											{
 												Subtitle.UpdateLabel(SubtitleType.PetWeaponReaction, 0, 3f);
 											}
-											else if (flag13)
+											else if (flag15)
 											{
 												Subtitle.CustomText = "Weird, but I'm not doing anything about it now; I'm in a swimsuit...";
 												Subtitle.UpdateLabel(SubtitleType.Custom, 0, 5f);
 											}
-											else if (flag15)
+											else if (flag17)
 											{
 												Subtitle.CustomText = "Normally I'd put it back where it belongs, but right now I'm busy eating...";
 												Subtitle.UpdateLabel(SubtitleType.Custom, 0, 5f);
@@ -14760,11 +14818,14 @@ public class StudentScript : MonoBehaviour
 					Debug.Log("A student's GoAwayTimer has run out.");
 					CurrentDestination = Destinations[Phase];
 					Pathfinding.target = Destinations[Phase];
+					Debug.Log(Name + "'s OriginalSprintAnim is: " + OriginalSprintAnim);
+					Debug.Log(Name + "'s SprintAnim is: " + SprintAnim);
 					SprintAnim = OriginalSprintAnim;
 					GoAwayLimit = 10f;
 					GoAwayTimer = 0f;
 					Hurry = WasHurrying;
 					Distracted = false;
+					SmeltIt = false;
 					GoAway = false;
 					Routine = true;
 					if (!Hurry)
@@ -15016,6 +15077,12 @@ public class StudentScript : MonoBehaviour
 						}
 						Debug.Log("WitnessedWeapon SHOULD be set to true here...");
 						WitnessedWeapon = true;
+						if (Yandere.WeaponManager.Weapons[ID].NoticeTimer == 0f)
+						{
+							Yandere.NotificationManager.CustomText = Name + " saw a " + Yandere.WeaponManager.Weapons[ID].Name + ".";
+							Yandere.NotificationManager.DisplayNotification(NotificationType.Custom);
+							Yandere.WeaponManager.Weapons[ID].NoticeTimer = 5f;
+						}
 						if (Club != ClubType.Delinquent && StudentManager.BloodReporter == null && !Police.Called && !LostTeacherTrust)
 						{
 							Debug.Log("Current WalkAnim is: " + WalkAnim + ". Saving BeforeReturnAnim.");
@@ -15773,8 +15840,9 @@ public class StudentScript : MonoBehaviour
 			{
 				YandereVisible = false;
 			}
-			if (TemporarilyBlind)
+			if (TemporarilyBlind || TempBlindTimer > 0f)
 			{
+				Debug.Log(Name + " is Temporarily Blind and shouldn't be able to see the player doing anything bad right now.");
 				YandereVisible = false;
 			}
 			if ((SenpaiWitnessingRivalDie && StudentManager.Students[StudentManager.RivalID].Ragdoll.Concealed) || (SpecialRivalDeathReaction && StudentToMourn.Ragdoll.Concealed))
@@ -15902,7 +15970,6 @@ public class StudentScript : MonoBehaviour
 					}
 					else
 					{
-						Debug.Log("This code is now running.");
 						PersonaReaction();
 						AlarmTimer = 0f;
 						if (Concern < 5)
@@ -16198,7 +16265,7 @@ public class StudentScript : MonoBehaviour
 				}
 				if (ClubGlobals.GetClubKicked(Club) && !ExplainedKick)
 				{
-					flag3 = false;
+					Debug.Log("The Player was kicked out of this club, but the club leader has not yet explained why.");
 				}
 				if (ChangingBooth != null && Pathfinding.target == ChangingBooth.transform && DistanceToDestination < 1f)
 				{
@@ -17020,6 +17087,8 @@ public class StudentScript : MonoBehaviour
 				DramaticReaction = true;
 				if (GoAway)
 				{
+					Debug.Log(Name + "'s OriginalSprintAnim is: " + OriginalSprintAnim);
+					Debug.Log(Name + "'s SprintAnim is: " + SprintAnim);
 					SprintAnim = OriginalSprintAnim;
 					GoAway = false;
 				}
@@ -19126,7 +19195,7 @@ public class StudentScript : MonoBehaviour
 						Debug.Log(Name + " was alarmed because Yandere-chan was moving nearby.");
 						DistractionSpot = Yandere.transform.position;
 						Alarm = 200f;
-						TemporarilyBlind = true;
+						TempBlindTimer = 1f;
 						FocusOnYandere = true;
 						Routine = false;
 						Pathfinding.canSearch = false;
@@ -19155,6 +19224,7 @@ public class StudentScript : MonoBehaviour
 					Subtitle.UpdateLabel(SubtitleType.DelinquentShove, 0, 3f);
 				}
 				Debug.Log(Name + " is shoving the player from this place in the code. 3");
+				SmartPhone.SetActive(value: false);
 				Shove();
 			}
 		}
@@ -19418,6 +19488,14 @@ public class StudentScript : MonoBehaviour
 			Debug.Log("Jaw is: " + Jaw.transform.localEulerAngles.z);
 			Debug.Log("Jaw Delta is: " + (Jaw.transform.localEulerAngles.z - 40.46975f));
 			ChessterJaw.transform.localEulerAngles = new Vector3(Jaw.transform.localEulerAngles.z - 40.46975f, 0f, 0f);
+		}
+		if (TempBlindTimer > 0f)
+		{
+			TempBlindTimer = Mathf.MoveTowards(TempBlindTimer, 0f, Time.deltaTime);
+			if (TempBlindTimer == 0f)
+			{
+				TemporarilyBlind = false;
+			}
 		}
 	}
 
@@ -20021,6 +20099,8 @@ public class StudentScript : MonoBehaviour
 			}
 			if (GoAway)
 			{
+				Debug.Log(Name + "'s OriginalSprintAnim is: " + OriginalSprintAnim);
+				Debug.Log(Name + "'s SprintAnim is: " + SprintAnim);
 				SprintAnim = OriginalSprintAnim;
 				GoAway = false;
 			}
@@ -21800,30 +21880,33 @@ public class StudentScript : MonoBehaviour
 			}
 			else if (scheduleBlock.destination == "MorningRivalWitnessSpot")
 			{
-				if (!MorningRivalWitness)
+				if (!MorningRivalWitness && MorningRivalWitnessSpot == null)
 				{
-					Destinations[ID] = StudentManager.MorningRivalWitnessSpots[StudentManager.MorningRivalWitnesses];
+					MorningRivalWitnessSpot = StudentManager.MorningRivalWitnessSpots[StudentManager.MorningRivalWitnesses];
 					StudentManager.MorningRivalWitnesses++;
 					MorningRivalWitness = true;
 				}
+				Destinations[ID] = MorningRivalWitnessSpot;
 			}
 			else if (scheduleBlock.destination == "LunchRivalWitnessSpot")
 			{
-				if (!LunchRivalWitness)
+				if (!LunchRivalWitness && LunchRivalWitnessSpot == null)
 				{
-					Destinations[ID] = StudentManager.LunchRivalWitnessSpots[StudentManager.LunchRivalWitnesses];
+					LunchRivalWitnessSpot = StudentManager.LunchRivalWitnessSpots[StudentManager.LunchRivalWitnesses];
 					StudentManager.LunchRivalWitnesses++;
 					LunchRivalWitness = true;
 				}
+				Destinations[ID] = LunchRivalWitnessSpot;
 			}
 			else if (scheduleBlock.destination == "AfterRivalWitnessSpot")
 			{
-				if (!AfterRivalWitness)
+				if (!AfterRivalWitness && AfterRivalWitnessSpot == null)
 				{
-					Destinations[ID] = StudentManager.AfterRivalWitnessSpots[StudentManager.AfterRivalWitnesses];
+					AfterRivalWitnessSpot = StudentManager.AfterRivalWitnessSpots[StudentManager.AfterRivalWitnesses];
 					StudentManager.AfterRivalWitnesses++;
 					AfterRivalWitness = true;
 				}
+				Destinations[ID] = AfterRivalWitnessSpot;
 			}
 			else if (scheduleBlock.destination == "BakeSalePrepSpot")
 			{
@@ -22436,6 +22519,12 @@ public class StudentScript : MonoBehaviour
 
 	public void BecomeRagdoll()
 	{
+		if (StudentManager.NWStairs.bounds.Contains(base.transform.position) || StudentManager.NEStairs.bounds.Contains(base.transform.position) || StudentManager.SWStairs.bounds.Contains(base.transform.position) || StudentManager.SEStairs.bounds.Contains(base.transform.position))
+		{
+			Vector3 position = base.transform.position;
+			position.y = Mathf.Clamp(Mathf.Ceil(position.y / 2f) * 2f, 0f, 12f);
+			base.transform.position = position;
+		}
 		if (Vomiting)
 		{
 			StopVomitting();
@@ -22798,6 +22887,8 @@ public class StudentScript : MonoBehaviour
 			Wet = true;
 			if (GoAway)
 			{
+				Debug.Log(Name + "'s OriginalSprintAnim is: " + OriginalSprintAnim);
+				Debug.Log(Name + "'s SprintAnim is: " + SprintAnim);
 				SprintAnim = OriginalSprintAnim;
 				GoAway = false;
 			}
@@ -22821,6 +22912,8 @@ public class StudentScript : MonoBehaviour
 			{
 				DropMisplacedWeapon();
 			}
+			Distraction = null;
+			Distractor = null;
 			EmptyHands();
 		}
 		Alarm = 0f;
@@ -24642,7 +24735,7 @@ public class StudentScript : MonoBehaviour
 		{
 			StudentManager.BloodReporter = this;
 		}
-		if (Teacher)
+		if (Teacher || (BloodPool != null && StudentManager.BloodLocation.position == Vector3.zero))
 		{
 			StudentManager.BloodLocation.position = BloodPool.transform.position;
 			StudentManager.BloodLocation.LookAt(new Vector3(base.transform.position.x, StudentManager.BloodLocation.position.y, base.transform.position.z));
@@ -26739,18 +26832,32 @@ public class StudentScript : MonoBehaviour
 		}
 		if (Bullied)
 		{
-			ScheduleBlock obj = ScheduleBlocks[2];
-			obj.destination = "ShameSpot";
-			obj.action = "Shamed";
-			obj.time = 8f;
+			bool flag = false;
+			if (!StudentManager.Eighties && StudentID == 12)
+			{
+				flag = true;
+			}
+			if (!flag)
+			{
+				ScheduleBlock obj = ScheduleBlocks[2];
+				obj.destination = "ShameSpot";
+				obj.action = "Shamed";
+				obj.time = 8f;
+			}
+			else
+			{
+				ScheduleBlock obj2 = ScheduleBlocks[2];
+				obj2.destination = "BakeSale";
+				obj2.action = "BakeSale";
+			}
 		}
 		else if (StudentManager.CustomMode)
 		{
 			Debug.Log("Attempting to update rival's routine to whatever their Custom Mode routine is supposed to be.");
-			ScheduleBlock obj2 = ScheduleBlocks[2];
-			obj2.destination = OriginalDestination;
-			obj2.action = OriginalAction;
-			if (obj2.action == "Sleuth")
+			ScheduleBlock obj3 = ScheduleBlocks[2];
+			obj3.destination = OriginalDestination;
+			obj3.action = OriginalAction;
+			if (obj3.action == "Sleuth")
 			{
 				BecomeSleuth();
 			}
@@ -26759,46 +26866,46 @@ public class StudentScript : MonoBehaviour
 		{
 			if (StudentID == 11 || StudentID == 12)
 			{
-				ScheduleBlock obj3 = ScheduleBlocks[2];
-				obj3.destination = "Hangout";
-				obj3.action = "Socialize";
+				ScheduleBlock obj4 = ScheduleBlocks[2];
+				obj4.destination = "Hangout";
+				obj4.action = "Socialize";
 			}
 			else if (StudentID == 13)
 			{
-				ScheduleBlock obj4 = ScheduleBlocks[2];
-				obj4.destination = "Patrol";
-				obj4.action = "Patrol";
+				ScheduleBlock obj5 = ScheduleBlocks[2];
+				obj5.destination = "Patrol";
+				obj5.action = "Patrol";
 			}
 			else if (StudentID == 14)
 			{
-				ScheduleBlock obj5 = ScheduleBlocks[2];
-				obj5.destination = "Sunbathe";
-				obj5.action = "Jog";
+				ScheduleBlock obj6 = ScheduleBlocks[2];
+				obj6.destination = "Sunbathe";
+				obj6.action = "Jog";
 			}
 			else if (StudentID == 15)
 			{
-				ScheduleBlock obj6 = ScheduleBlocks[2];
-				obj6.destination = "Sunbathe";
-				obj6.action = "Sunbathe";
+				ScheduleBlock obj7 = ScheduleBlocks[2];
+				obj7.destination = "Sunbathe";
+				obj7.action = "Sunbathe";
 			}
 			else if (StudentID == 16)
 			{
-				ScheduleBlock obj7 = ScheduleBlocks[2];
-				obj7.destination = "Perform";
-				obj7.action = "Perform";
+				ScheduleBlock obj8 = ScheduleBlocks[2];
+				obj8.destination = "Perform";
+				obj8.action = "Perform";
 			}
 			else if (StudentID == 17)
 			{
 				Debug.Log("Prodigy rival is building their schedule from here.");
-				ScheduleBlock obj8 = ScheduleBlocks[2];
-				obj8.destination = "Hangout";
-				obj8.action = "HelpTeacher";
+				ScheduleBlock obj9 = ScheduleBlocks[2];
+				obj9.destination = "Hangout";
+				obj9.action = "HelpTeacher";
 			}
 			else if (StudentID == 18)
 			{
-				ScheduleBlock obj9 = ScheduleBlocks[2];
-				obj9.destination = "Patrol";
-				obj9.action = "Patrol";
+				ScheduleBlock obj10 = ScheduleBlocks[2];
+				obj10.destination = "Patrol";
+				obj10.action = "Patrol";
 			}
 			else if (StudentID == 19)
 			{
@@ -26816,17 +26923,23 @@ public class StudentScript : MonoBehaviour
 			}
 			else if (StudentID == 20)
 			{
-				ScheduleBlock obj10 = ScheduleBlocks[2];
-				obj10.destination = "Guard";
-				obj10.action = "Guard";
+				ScheduleBlock obj11 = ScheduleBlocks[2];
+				obj11.destination = "Guard";
+				obj11.action = "Guard";
 				TargetDistance = 1f;
 			}
 		}
+		else if (StudentID == 11)
+		{
+			ScheduleBlock obj12 = ScheduleBlocks[2];
+			obj12.destination = "Hangout";
+			obj12.action = "Socialize";
+		}
 		else if (StudentID == 12)
 		{
-			ScheduleBlock obj11 = ScheduleBlocks[2];
-			obj11.destination = "BakeSale";
-			obj11.action = "BakeSale";
+			ScheduleBlock obj13 = ScheduleBlocks[2];
+			obj13.destination = "BakeSale";
+			obj13.action = "BakeSale";
 		}
 		GetDestinations();
 		CurrentDestination = Destinations[Phase];
@@ -27712,7 +27825,6 @@ public class StudentScript : MonoBehaviour
 
 	public void SpawnTimeRespectingAudioSource(AudioClip Clip, float AudioOffset = 0f, bool Follow = false)
 	{
-		Debug.Log("AudioOffset is: " + AudioOffset);
 		GameObject gameObject = UnityEngine.Object.Instantiate(AudioSourceObject, base.transform.position + new Vector3(0f, 1f, 0f), Quaternion.identity);
 		gameObject.GetComponent<AudioSourceScript>().MyClip = Clip;
 		gameObject.GetComponent<AudioSourceScript>().Offset = AudioOffset;
@@ -27839,7 +27951,7 @@ public class StudentScript : MonoBehaviour
 
 	public void CheckIfWeNeedToPlaceBag()
 	{
-		if (StudentID > 11 && StudentID < 21)
+		if (StudentID > 10 && StudentID < 21)
 		{
 			if (!StudentManager.BagPlaced)
 			{

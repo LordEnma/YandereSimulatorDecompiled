@@ -72,28 +72,32 @@ public class RummageSpotScript : MonoBehaviour
 
 	public void GetReward()
 	{
-		if (ID == 1)
+		if (ID != 1)
 		{
-			if (Phase == 1)
-			{
-				Prompt.Yandere.SchemeManager.SetSchemeStage(410, 5);
-				Schemes.UpdateInstructions();
-				Yandere.Inventory.AnswerSheet = true;
-				Prompt.Hide();
-				Prompt.enabled = false;
-				DoorGap.Prompt.enabled = true;
-				Phase++;
-			}
-			else if (Phase == 2)
+			return;
+		}
+		if (Phase == 1)
+		{
+			Prompt.Yandere.SchemeManager.SetSchemeStage(410, 5);
+			Schemes.UpdateInstructions();
+			Yandere.Inventory.AnswerSheet = true;
+			Prompt.Hide();
+			Prompt.enabled = false;
+			DoorGap.Prompt.enabled = true;
+			Phase++;
+		}
+		else if (Phase == 2)
+		{
+			if (Prompt.Yandere.SchemeManager.GetSchemeStage(410) < 8)
 			{
 				Prompt.Yandere.SchemeManager.SetSchemeStage(410, 8);
 				Schemes.UpdateInstructions();
-				Prompt.Yandere.Inventory.AnswerSheet = false;
-				Prompt.Hide();
-				Prompt.enabled = false;
-				base.gameObject.SetActive(value: false);
-				Phase++;
 			}
+			Prompt.Yandere.Inventory.AnswerSheet = false;
+			Prompt.Hide();
+			Prompt.enabled = false;
+			base.gameObject.SetActive(value: false);
+			Phase++;
 		}
 	}
 }

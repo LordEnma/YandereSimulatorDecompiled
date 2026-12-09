@@ -190,7 +190,7 @@ public class ScheduleScript : MonoBehaviour
 			if (Weekday == DayOfWeek.Tuesday)
 			{
 				EventIcons[7].SetActive(value: true);
-				Descriptions[7] = "At lunchtime, Amai is going to give Senpai an apron. You can sabotage Amai's notes to trick her into sewing an Senpai that will disappoint Senpai. This will damage Senpai's relationship with Amai.";
+				Descriptions[7] = "At lunchtime, Amai is going to give Senpai an apron. You can sabotage Amai's notes to trick her into sewing an apron that will disappoint Senpai. This will damage Senpai's relationship with Amai.";
 			}
 			if (Weekday == DayOfWeek.Wednesday)
 			{
@@ -276,17 +276,12 @@ public class ScheduleScript : MonoBehaviour
 			PauseScreen.Sideways = false;
 			base.gameObject.SetActive(value: false);
 		}
-		if (Input.GetButtonDown(InputNames.Xbox_X) && DateGlobals.Week == 1 && !ChallengeGlobals.NoInfo)
+		if (Input.GetButtonDown(InputNames.Xbox_X) && !ChallengeGlobals.NoInfo)
 		{
-			PauseScreen.PromptBar.ClearButtons();
-			PauseScreen.PromptBar.Label[0].text = "Accept";
-			PauseScreen.PromptBar.Label[1].text = "Exit";
-			PauseScreen.PromptBar.Label[4].text = "Choose";
-			PauseScreen.PromptBar.UpdateButtons();
-			PauseScreen.FavorMenu.SchemesMenu.UpdatePantyCount();
-			PauseScreen.FavorMenu.SchemesMenu.UpdateSchemeList();
-			PauseScreen.FavorMenu.SchemesMenu.UpdateSchemeInfo();
-			PauseScreen.SchemesMenu.gameObject.SetActive(value: true);
+			SchemesSubMenuScript component = PauseScreen.SchemesSubMenu.GetComponent<SchemesSubMenuScript>();
+			component.Start();
+			component.ID = 4;
+			component.SelectSchemeCategory();
 			base.gameObject.SetActive(value: false);
 		}
 		if (Input.GetButtonDown(InputNames.Xbox_Y))

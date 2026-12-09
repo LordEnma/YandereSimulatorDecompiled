@@ -145,6 +145,8 @@ public class SnappedYandereScript : MonoBehaviour
 
 	public float Speed;
 
+	public float DOF;
+
 	public int BloodSpawned;
 
 	public int AttackPhase;
@@ -433,6 +435,8 @@ public class SnappedYandereScript : MonoBehaviour
 						NewDoIt.transform.localPosition = new Vector3(Random.Range(-700f, 700f), Random.Range(-450f, 450f), 0f);
 						NewDoIt.transform.localEulerAngles = new Vector3(Random.Range(-15f, 15f), Random.Range(-15f, 15f), Random.Range(-15f, 15f));
 					}
+					DOF = Mathf.Lerp(DOF, 0.66666f, Time.deltaTime);
+					StudentManager.Yandere.CameraEffects.UpdateDOF(DOF);
 				}
 			}
 			if (AttackPhase == 0)

@@ -166,8 +166,9 @@ public class ChangingBoothScript : MonoBehaviour
 		else
 		{
 			Student.WalkAnim = Student.OriginalWalkAnim;
-			Occupied = false;
+			Student.TemporarilyBlind = false;
 			OccupyTimer = 0f;
+			Occupied = false;
 			Student = null;
 			Phase = 0;
 			CheckYandereClub();

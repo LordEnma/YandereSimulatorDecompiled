@@ -561,6 +561,7 @@ public class SocialScript : MonoBehaviour
 				Debug.Log("The criteria for befriending this student was just met!");
 				Yandere.NotificationManager.CustomText = "Student Befriended!";
 				Yandere.NotificationManager.DisplayNotification(NotificationType.Custom);
+				Yandere.StudentManager.StudentPhotographed[StudentID] = true;
 				Yandere.StudentManager.StudentBefriended[StudentID] = true;
 				Yandere.Police.EndOfDay.NewFriends++;
 				Yandere.Friends++;

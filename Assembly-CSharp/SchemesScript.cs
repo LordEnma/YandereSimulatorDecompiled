@@ -290,13 +290,18 @@ public class SchemesScript : MonoBehaviour
 		{
 			_ = Limit;
 		}
+		Debug.Log("SchemeCategory is: " + SchemeCategory);
+		Debug.Log("StudentManager.Clock.HourTime is: " + StudentManager.Clock.HourTime);
+		Debug.Log("SchemeDeadlines[6] is: " + SchemeDeadlines[ID + ListPosition]);
 		for (int i = 1; i < Limit; i++)
 		{
-			if (SchemeManager.SchemeStage[(int)SchemeTypes[ID + ListPosition]] == 100)
+			if (SchemeManager.SchemeStage[(int)SchemeTypes[i]] == 100 || (SchemeCategory > 3 && StudentManager.Clock.HourTime > 15.5f && SchemeDeadlines[i] == "3:30 PM"))
 			{
+				Debug.Log("Um.");
 				UILabel uILabel = SchemeNameLabels[i];
 				uILabel.color = new Color(uILabel.color.r, uILabel.color.g, uILabel.color.b, 0.5f);
 				SchemeCostLabels[i].text = string.Empty;
+				DisableScheme[i] = true;
 				continue;
 			}
 			if (SchemeUnlocked[i])
@@ -386,7 +391,7 @@ public class SchemesScript : MonoBehaviour
 		}
 		SchemeIcon.mainTexture = SchemeIcons[ID + ListPosition];
 		SchemeDesc.text = SchemeDescs[ID + ListPosition];
-		if (SchemeManager.SchemeStage[(int)SchemeTypes[ID + ListPosition]] == 100)
+		if (SchemeManager.SchemeStage[(int)SchemeTypes[ID + ListPosition]] == 100 || DisableScheme[ID + ListPosition])
 		{
 			SchemeInstructions.text = "This scheme is no longer available.";
 		}
@@ -548,5 +553,12 @@ public class SchemesScript : MonoBehaviour
 			SchemeSteps[8] = SchemeSteps[8].Replace("Step 4: Ask the suitor to follow you. Go to the library. Help the suitor study.", "Step 4: Ask the suitor to follow you. Go to the Art Room. Help the suitor raise his courage.");
 			SchemeSteps[9] = AlternatePoisonSteps;
 		}
+	}
+
+	public void Hide()
+	{
+		HUDIcon.SetActive(value: false);
+		NextStepInput.SetActive(value: false);
+		HUDInstructions.text = string.Empty;
 	}
 }

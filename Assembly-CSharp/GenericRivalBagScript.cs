@@ -453,6 +453,7 @@ public class GenericRivalBagScript : MonoBehaviour
 				{
 					if (Selected == 1)
 					{
+						FrameOsana();
 						Prompt.Yandere.Inventory.Sake = false;
 						Alcohol = true;
 						Menu = 1;
@@ -460,6 +461,7 @@ public class GenericRivalBagScript : MonoBehaviour
 					}
 					else if (Selected == 2)
 					{
+						FrameOsana();
 						Prompt.Yandere.Inventory.Condoms = false;
 						Condoms = true;
 						Menu = 1;
@@ -467,6 +469,7 @@ public class GenericRivalBagScript : MonoBehaviour
 					}
 					else if (Selected == 3)
 					{
+						FrameOsana();
 						Prompt.Yandere.Inventory.Cigs = false;
 						Cigarettes = true;
 						Menu = 1;
@@ -479,6 +482,11 @@ public class GenericRivalBagScript : MonoBehaviour
 					}
 					else if (Selected == 5)
 					{
+						if (!Eighties && Week == 1)
+						{
+							Prompt.Yandere.SchemeManager.SetSchemeStage(410, 9);
+							Prompt.Yandere.SchemeManager.Schemes.UpdateInstructions();
+						}
 						if (Prompt.Yandere.Inventory.DuplicateSheet)
 						{
 							Prompt.Yandere.Inventory.DuplicateSheet = false;
@@ -524,6 +532,11 @@ public class GenericRivalBagScript : MonoBehaviour
 			}
 			else if (Menu == 7 && Label[Selected].color.a == 1f)
 			{
+				if (!Eighties && Week == 1)
+				{
+					Prompt.Yandere.SchemeManager.SetSchemeStage(407, 6);
+					Prompt.Yandere.SchemeManager.Schemes.UpdateInstructions();
+				}
 				if (Selected == 1)
 				{
 					Prompt.Yandere.Inventory.Ring = false;
@@ -714,6 +727,14 @@ public class GenericRivalBagScript : MonoBehaviour
 					Label[2].text = "BENTO (POISONED)";
 				}
 			}
+			if (!Eighties && Week == 1)
+			{
+				Label[1].color = new Color(1f, 1f, 1f, 0.5f);
+				if (StudentManager.Clock.Weekday == 1)
+				{
+					Label[2].color = new Color(1f, 1f, 1f, 0.5f);
+				}
+			}
 			if (Prompt.Yandere.StudentManager.Clock.Period > 3)
 			{
 				Label[2].color = new Color(1f, 1f, 1f, 0.5f);
@@ -851,7 +872,7 @@ public class GenericRivalBagScript : MonoBehaviour
 		Week = DateGlobals.Week;
 		if (Week < 11)
 		{
-			if (Eighties && !GameGlobals.CustomMode && Week == 4)
+			if (!GameGlobals.CustomMode && Eighties && Week == 4)
 			{
 				NoBento = true;
 			}
@@ -1151,6 +1172,15 @@ public class GenericRivalBagScript : MonoBehaviour
 			{
 				Debug.Log("Photographer text not found.");
 			}
+		}
+	}
+
+	public void FrameOsana()
+	{
+		if (!Eighties && Week == 1)
+		{
+			Prompt.Yandere.SchemeManager.SetSchemeStage(408, 4);
+			Prompt.Yandere.SchemeManager.Schemes.UpdateInstructions();
 		}
 	}
 }

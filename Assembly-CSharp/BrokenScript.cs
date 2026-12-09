@@ -64,52 +64,59 @@ public class BrokenScript : MonoBehaviour
 	{
 		if (!Done)
 		{
-			float num = Vector3.Distance(Yandere.transform.position, base.transform.root.position);
-			if (num < 6f)
+			if (Yandere == null)
 			{
-				if (num < 5f)
+				base.enabled = false;
+			}
+			if (base.enabled)
+			{
+				float num = Vector3.Distance(Yandere.transform.position, base.transform.root.position);
+				if (num < 6f)
 				{
-					if (!Hunting)
+					if (num < 5f)
 					{
-						Timer += Time.deltaTime;
-						if (VoiceClip == null)
+						if (!Hunting)
 						{
-							Subtitle.text = "";
-						}
-						if (Timer > 5f)
-						{
-							Timer = 0f;
-							Subtitle.text = MutterTexts[ID];
-							AudioClipPlayer.PlayAttached(Mutters[ID], base.transform.position, base.transform, 1f, 5f, out VoiceClip, Yandere.transform.position.y);
-							ID++;
-							if (ID == Mutters.Length)
+							Timer += Time.deltaTime;
+							if (VoiceClip == null)
 							{
-								ID = 1;
+								Subtitle.text = "";
+							}
+							if (Timer > 5f)
+							{
+								Timer = 0f;
+								Subtitle.text = MutterTexts[ID];
+								AudioClipPlayer.PlayAttached(Mutters[ID], base.transform.position, base.transform, 1f, 5f, out VoiceClip, Yandere.transform.position.y);
+								ID++;
+								if (ID == Mutters.Length)
+								{
+									ID = 1;
+								}
 							}
 						}
-					}
-					else if (!Began)
-					{
-						if (VoiceClip != null)
+						else if (!Began)
 						{
-							Object.Destroy(VoiceClip);
+							if (VoiceClip != null)
+							{
+								Object.Destroy(VoiceClip);
+							}
+							Subtitle.text = "Do it.";
+							AudioClipPlayer.PlayAttached(DoIt, base.transform.position, base.transform, 1f, 5f, out VoiceClip, Yandere.transform.position.y);
+							Began = true;
 						}
-						Subtitle.text = "Do it.";
-						AudioClipPlayer.PlayAttached(DoIt, base.transform.position, base.transform, 1f, 5f, out VoiceClip, Yandere.transform.position.y);
-						Began = true;
+						else if (VoiceClip == null)
+						{
+							Subtitle.text = "...kill...kill...kill...";
+							AudioClipPlayer.PlayAttached(KillKillKill, base.transform.position, base.transform, 1f, 5f, out VoiceClip, Yandere.transform.position.y);
+						}
+						float num2 = Mathf.Abs((num - 5f) * 0.2f);
+						num2 = ((num2 > 1f) ? 1f : num2);
+						Subtitle.transform.localScale = new Vector3(num2, num2, num2);
 					}
-					else if (VoiceClip == null)
+					else
 					{
-						Subtitle.text = "...kill...kill...kill...";
-						AudioClipPlayer.PlayAttached(KillKillKill, base.transform.position, base.transform, 1f, 5f, out VoiceClip, Yandere.transform.position.y);
+						Subtitle.transform.localScale = Vector3.zero;
 					}
-					float num2 = Mathf.Abs((num - 5f) * 0.2f);
-					num2 = ((num2 > 1f) ? 1f : num2);
-					Subtitle.transform.localScale = new Vector3(num2, num2, num2);
-				}
-				else
-				{
-					Subtitle.transform.localScale = Vector3.zero;
 				}
 			}
 		}

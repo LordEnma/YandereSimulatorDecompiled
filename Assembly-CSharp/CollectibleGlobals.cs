@@ -302,14 +302,14 @@ public static class CollectibleGlobals
 		return KeysHelper.GetIntegerKeys("Profile_" + GameGlobals.Profile + "_TapeListened_");
 	}
 
-	public static bool GetBugPlaced(int tapeID)
+	public static bool GetBugPlaced(int bugID)
 	{
-		return GlobalsHelper.GetBool("Profile_" + GameGlobals.Profile + "_BugPlaced_" + tapeID);
+		return GlobalsHelper.GetBool("Profile_" + GameGlobals.Profile + "_BugPlaced_" + bugID);
 	}
 
-	public static void SetBugPlaced(int tapeID, bool value)
+	public static void SetBugPlaced(int bugID, bool value)
 	{
-		string text = tapeID.ToString();
+		string text = bugID.ToString();
 		KeysHelper.AddIfMissing("Profile_" + GameGlobals.Profile + "_BugPlaced_", text);
 		GlobalsHelper.SetBool("Profile_" + GameGlobals.Profile + "_BugPlaced_" + text, value);
 	}
@@ -339,5 +339,9 @@ public static class CollectibleGlobals
 		Globals.Delete("Profile_" + GameGlobals.Profile + "_HorrorMangaProgress");
 		Globals.Delete("Profile_" + GameGlobals.Profile + "_RomanceMangaProgress");
 		Globals.Delete("Profile_" + GameGlobals.Profile + "_EnlightenedMangaProgress");
+		for (int i = 0; i < 11; i++)
+		{
+			Globals.Delete("Profile_" + GameGlobals.Profile + "_BugPlaced_" + i);
+		}
 	}
 }

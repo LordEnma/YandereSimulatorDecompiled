@@ -107,6 +107,7 @@ public class AlphabetScript : MonoBehaviour
 			StudentManager.InteriorOccluder.open = true;
 			StudentManager.ClassProps.SetActive(value: true);
 			StudentManager.PlazaOccluder.open = true;
+			StudentManager.Schemes.Hide();
 		}
 		else
 		{

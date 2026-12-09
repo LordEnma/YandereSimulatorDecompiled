@@ -426,6 +426,7 @@ public class PoliceScript : MonoBehaviour
 		if (FadeOut)
 		{
 			Siren.volume = Mathf.MoveTowards(Siren.volume, 0f, Time.deltaTime);
+			StudentManager.DialogueWheel.Jukebox.ClubTheme.volume = Mathf.MoveTowards(StudentManager.DialogueWheel.Jukebox.Volume, 0f, Time.deltaTime);
 			if (Yandere.Laughing)
 			{
 				Yandere.StopLaughing();
@@ -1055,10 +1056,10 @@ public class PoliceScript : MonoBehaviour
 				{
 					ResultsLabels[0].text = Protagonist + " attempts to attend class without cleaning up some blood.";
 				}
-				ResultsLabels[1].text = "While walking around the school, a faculty member discovers a suicide note.";
+				ResultsLabels[1].text = "While walking around the school, a faculty member discovers a dead body.";
 				if (SuicideNote)
 				{
-					ResultsLabels[2].text = "It appears as though a student has committed suicide.";
+					ResultsLabels[2].text = "The faculty member also discovers a suicide note, as well.";
 				}
 				else
 				{

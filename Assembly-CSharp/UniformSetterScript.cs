@@ -11,6 +11,8 @@ public class UniformSetterScript : MonoBehaviour
 
 	public SkinnedMeshRenderer MyRenderer;
 
+	public CosmeticScript Cosmetic;
+
 	public Renderer RightEye;
 
 	public Renderer LeftEye;
@@ -58,6 +60,8 @@ public class UniformSetterScript : MonoBehaviour
 	public Texture RyobaTexture;
 
 	public Texture[] VTuberFaces;
+
+	public Texture FaceTexture;
 
 	public Texture OriginalFemaleUniformTexture1;
 
@@ -200,19 +204,42 @@ public class UniformSetterScript : MonoBehaviour
 		}
 		if (StudentID == 0)
 		{
-			MyRenderer.materials[2].mainTexture = RyobaFace;
+			FaceTexture = RyobaFace;
 		}
 		else if (StudentID == 1)
 		{
-			MyRenderer.materials[2].mainTexture = AyanoFace;
+			FaceTexture = AyanoFace;
 			if (Ryoba && !GameGlobals.CustomMode)
 			{
-				MyRenderer.materials[2].mainTexture = RyobaFace;
+				FaceTexture = RyobaFace;
 			}
 		}
 		else
 		{
-			MyRenderer.materials[2].mainTexture = OsanaFace;
+			FaceTexture = OsanaFace;
+		}
+		DetermineFemaleMaterialIDs(num);
+		if (Cosmetic != null)
+		{
+			MyRenderer.materials[UniformID].mainTexture = FemaleUniformTextures[num];
+			MyRenderer.materials[SkinID].mainTexture = Cosmetic.SkinTextures[Cosmetic.SkinColor];
+			MyRenderer.materials[FaceID].mainTexture = FaceTexture;
+		}
+	}
+
+	public void DetermineFemaleMaterialIDs(int FemaleUniformID)
+	{
+		if (FemaleUniformID == 1)
+		{
+			UniformID = 0;
+			SkinID = 1;
+			FaceID = 2;
+		}
+		else
+		{
+			UniformID = 1;
+			SkinID = 0;
+			FaceID = 2;
 		}
 	}
 

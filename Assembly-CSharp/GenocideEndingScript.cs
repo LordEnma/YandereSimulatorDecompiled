@@ -50,6 +50,8 @@ public class GenocideEndingScript : MonoBehaviour
 
 	public int SpeechPhase;
 
+	public float GenocideCountdown;
+
 	public float SecondAlpha;
 
 	public float FadeSpeed = 0.2f;
@@ -172,14 +174,8 @@ public class GenocideEndingScript : MonoBehaviour
 		Debug.Log("We're here for the Genocide Ending.");
 		if (!GameGlobals.DarkEnding)
 		{
-			RenderSettings.ambientLight = new Color(0.6514058f, 0.3515327f, 0.2422812f, 1f);
-			Senpai.transform.parent.position = new Vector3(0f, 10f, 2.86f);
-			Senpai.transform.parent.eulerAngles = new Vector3(0f, 0f, 0f);
-			BlindfoldAndGag.SetActive(value: false);
-			GenocideCutscene.SetActive(value: true);
-			base.gameObject.SetActive(value: false);
-			Book.SetActive(value: true);
-			SenpaiJaw.name = "jaw";
+			GenocideCountdown = 1f;
+			MyAudio.Stop();
 			return;
 		}
 		SpeechPhase = 10;
@@ -211,6 +207,22 @@ public class GenocideEndingScript : MonoBehaviour
 
 	private void Update()
 	{
+		if (GenocideCountdown > 0f)
+		{
+			GenocideCountdown -= Time.deltaTime;
+			if (GenocideCountdown <= 0f)
+			{
+				RenderSettings.ambientLight = new Color(0.6514058f, 0.3515327f, 0.2422812f, 1f);
+				Senpai.transform.parent.position = new Vector3(0f, 10f, 2.86f);
+				Senpai.transform.parent.eulerAngles = new Vector3(0f, 0f, 0f);
+				BlindfoldAndGag.SetActive(value: false);
+				GenocideCutscene.SetActive(value: true);
+				base.gameObject.SetActive(value: false);
+				Book.SetActive(value: true);
+				SenpaiJaw.name = "jaw";
+			}
+			return;
+		}
 		if (!EightiesEnding)
 		{
 			if (SpeechPhase > 9)

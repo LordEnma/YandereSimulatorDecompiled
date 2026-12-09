@@ -166,7 +166,7 @@ public class RivalAfterClassEventManagerScript : MonoBehaviour
 						Senpai.CharacterAnimation.CrossFade("impatientWait_00");
 						Senpai.Pathfinding.canSearch = false;
 						Senpai.Pathfinding.canMove = false;
-						if (Clock.HourTime > 17.916666f)
+						if (Clock.HourTime > 17.916666f && ImpatientSpeechClip != null)
 						{
 							AudioClipPlayer.Play(ImpatientSpeechClip, Epicenter.position + Vector3.up * 1.5f, 5f, 10f, out VoiceClip, Yandere.transform.position.y);
 							Senpai.CharacterAnimation.CrossFade("impatience_00");

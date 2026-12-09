@@ -6,6 +6,12 @@ using UnityEngine.Video;
 
 public class CorkboardSchemeScript : MonoBehaviour
 {
+	[Serializable]
+	public class BooleanArray
+	{
+		public bool[] Boolean;
+	}
+
 	public InputManagerScript InputManager;
 
 	public UISprite SchemeSelectWindow;
@@ -13,6 +19,8 @@ public class CorkboardSchemeScript : MonoBehaviour
 	public UISprite Darkness;
 
 	public UISprite Reticle;
+
+	public VideoPlayer[] Videos;
 
 	public VideoPlayer Video;
 
@@ -58,6 +66,8 @@ public class CorkboardSchemeScript : MonoBehaviour
 
 	public Scheme[] SchemeIDs;
 
+	public BooleanArray[] VideosToEnable;
+
 	public Transform[] MonologueDestination;
 
 	public AudioClip[] MonologueVoice;
@@ -71,6 +81,8 @@ public class CorkboardSchemeScript : MonoBehaviour
 	public UILabel Subtitle;
 
 	public AudioClip[] FinalVoice;
+
+	public int Frame;
 
 	public UILabel Header;
 
@@ -144,6 +156,14 @@ public class CorkboardSchemeScript : MonoBehaviour
 
 	private void Update()
 	{
+		if (Frame == 10)
+		{
+			for (int i = 1; i < Videos.Length; i++)
+			{
+				Videos[i].enabled = false;
+			}
+		}
+		Frame++;
 		if (Phase < 3 && Input.GetButtonDown(InputNames.Xbox_X))
 		{
 			MonologuePhase = MonologueVoice.Length;
@@ -179,6 +199,7 @@ public class CorkboardSchemeScript : MonoBehaviour
 				Subtitle.text = MonologueText[MonologuePhase];
 				MyAudioSource.clip = MonologueVoice[1];
 				MyAudioSource.Play();
+				UpdateVideos(MonologuePhase);
 				Jukebox.volume = 0.5f;
 				Rotation = -165f;
 				Speed = 0f;
@@ -199,6 +220,7 @@ public class CorkboardSchemeScript : MonoBehaviour
 					MyAudioSource.clip = MonologueVoice[MonologuePhase];
 					MyAudioSource.Play();
 					Subtitle.text = MonologueText[MonologuePhase];
+					UpdateVideos(MonologuePhase);
 					Jukebox.volume = 0.5f;
 					Speed = 0f;
 				}
@@ -486,5 +508,14 @@ public class CorkboardSchemeScript : MonoBehaviour
 		settings.aperture = Aperture * num;
 		settings.focalLength = 50f;
 		Profile.depthOfField.settings = settings;
+	}
+
+	public void UpdateVideos(int phase)
+	{
+		for (int i = 1; i < Videos.Length; i++)
+		{
+			bool flag = i < VideosToEnable[phase].Boolean.Length && VideosToEnable[phase].Boolean[i];
+			Videos[i].enabled = flag;
+		}
 	}
 }

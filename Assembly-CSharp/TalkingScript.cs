@@ -18,6 +18,8 @@ public class TalkingScript : MonoBehaviour
 
 	public bool RejectGossip;
 
+	public bool RefusedFood;
+
 	public bool Eighties;
 
 	public bool FadeIn;
@@ -2008,12 +2010,13 @@ public class TalkingScript : MonoBehaviour
 		}
 		else if (S.Interaction == StudentInteractionType.TakingSnack)
 		{
-			Debug.Log(S.Name + " is reacting to being offered a snack.");
 			if (S.TalkTimer == 5f)
 			{
 				bool flag17 = false;
 				if (S.StudentID == S.StudentManager.RivalID && !S.StudentManager.MissionMode)
 				{
+					Debug.Log("Clock.Period is: " + S.Clock.Period);
+					Debug.Log("RivalBookBag.BentoStolen is: " + S.StudentManager.RivalBookBag.BentoStolen);
 					if (S.StudentManager.Eighties)
 					{
 						if (S.StudentID == 14 || S.StudentID == 15 || S.StudentID == 19)
@@ -2030,21 +2033,26 @@ public class TalkingScript : MonoBehaviour
 							flag17 = true;
 						}
 					}
-					else if (S.StudentID == 12)
-					{
-						Debug.Log("Amai will always refuse snacks.");
-						flag17 = true;
-					}
-					else if (!S.Hungry)
-					{
-						Debug.Log("The rival is not hungry, so she is going to refuse the snack.");
-						flag17 = true;
-					}
 					else
 					{
-						Debug.Log("Osana is hungry, and should accept the snack.");
+						Debug.Log("It is 202X, and we are now checking if a rival is going to refuse a snack.");
+						if (S.StudentID == 12)
+						{
+							Debug.Log("Amai will always refuse snacks.");
+							flag17 = true;
+						}
+						else if (S.Clock.Period > 2 && S.StudentManager.RivalBookBag.BentoStolen && !S.Fed)
+						{
+							Debug.Log("Rival is hungry because her bento was stolen.");
+							S.Hungry = true;
+						}
+						else
+						{
+							flag17 = true;
+						}
 					}
 				}
+				RefusedFood = flag17;
 				if (S.Club == ClubType.Delinquent && !S.StudentManager.MissionMode)
 				{
 					S.CharacterAnimation.CrossFade(S.IdleAnim);
@@ -2053,10 +2061,10 @@ public class TalkingScript : MonoBehaviour
 				}
 				else if (((S.Fed || S.Club == ClubType.Council) | flag17) || S.StudentID == 22)
 				{
+					Debug.Log("This character refuses to eat the food.");
 					S.CharacterAnimation.CrossFade(S.GossipAnim);
 					S.Subtitle.UpdateLabel(SubtitleType.RejectFood, 0, 3f);
 					S.IgnoreFoodTimer = 10f;
-					S.Fed = true;
 					if (S.StudentID == S.StudentManager.RivalID)
 					{
 						if (S.StudentManager.Eighties)
@@ -2090,6 +2098,7 @@ public class TalkingScript : MonoBehaviour
 						}
 						else
 						{
+							Debug.Log("Did we get to this part of the code?");
 							S.Subtitle.UpdateLabel(SubtitleType.RejectFood, 2, 5f);
 						}
 					}
@@ -2120,7 +2129,7 @@ public class TalkingScript : MonoBehaviour
 			if (S.TalkTimer <= 0f)
 			{
 				bool flag18 = false;
-				if (S.Club == ClubType.Delinquent && !S.StudentManager.MissionMode)
+				if ((S.Club == ClubType.Delinquent && !S.StudentManager.MissionMode) || RefusedFood)
 				{
 					flag18 = true;
 				}

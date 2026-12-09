@@ -635,7 +635,7 @@ public class PauseScreenScript : MonoBehaviour
 							PromptBar.Label[4].text = "Change";
 							PromptBar.UpdateButtons();
 							TaskList.UpdateTaskList();
-							StartCoroutine(TaskList.UpdateTaskInfo());
+							TaskList.UpdateTaskInfo();
 						}
 						else if (Selected == 3)
 						{
@@ -802,7 +802,7 @@ public class PauseScreenScript : MonoBehaviour
 							PromptBar.Label[4].text = "Change";
 							PromptBar.UpdateButtons();
 							Tutorials.UpdateTaskList();
-							StartCoroutine(Tutorials.UpdateTaskInfo());
+							Tutorials.UpdateTaskInfo();
 						}
 						else if (Selected == 12)
 						{
@@ -1084,10 +1084,7 @@ public class PauseScreenScript : MonoBehaviour
 		Show = true;
 		PromptBar.ClearButtons();
 		PromptBar.Label[1].text = "Back";
-		if (!ChallengeGlobals.NoInfo && DateGlobals.Week == 1)
-		{
-			PromptBar.Label[2].text = "View Schemes";
-		}
+		PromptBar.Label[2].text = "View Schemes";
 		PromptBar.Label[3].text = (Hint.enabled ? "Disable Hints" : "Enable Hints");
 		PromptBar.Label[6].text = "Change Day";
 		PromptBar.UpdateButtons();

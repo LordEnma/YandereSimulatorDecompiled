@@ -34,6 +34,8 @@ public class NoteWindowScript : MonoBehaviour
 
 	public UISprite[] SlotHighlights;
 
+	public UISprite[] MapIcons;
+
 	public UILabel[] SlotLabels;
 
 	public UILabel[] SubLabels;
@@ -106,6 +108,8 @@ public class NoteWindowScript : MonoBehaviour
 		{
 			Subjects[10] = "Bakery Owner Sabotage";
 		}
+		MapIcons[0].parent.transform.localScale = Vector3.zero;
+		UpdateMapIcons();
 	}
 
 	public void BecomeLifeNote()
@@ -136,6 +140,7 @@ public class NoteWindowScript : MonoBehaviour
 				uILabel2.color = new Color(1f, 1f, 1f, 1f);
 			}
 		}
+		MapIcons[0].parent.transform.localScale = Vector3.zero;
 		LifeNote = true;
 	}
 
@@ -160,6 +165,14 @@ public class NoteWindowScript : MonoBehaviour
 		Rotation = Mathf.Lerp(Rotation, 0f, t);
 		base.transform.localEulerAngles = new Vector3(base.transform.localEulerAngles.x, base.transform.localEulerAngles.y, Rotation);
 		Time.timeScale = 0.0001f;
+		if (!LifeNote && Slot == 2)
+		{
+			MapIcons[0].parent.transform.localScale = Vector3.Lerp(MapIcons[0].parent.transform.localScale, Vector3.one, t);
+		}
+		else
+		{
+			MapIcons[0].parent.transform.localScale = Vector3.Lerp(MapIcons[0].parent.transform.localScale, Vector3.zero, t);
+		}
 		if (!Selecting)
 		{
 			if (SubMenu.transform.localScale.x > 0.1f)
@@ -373,9 +386,16 @@ public class NoteWindowScript : MonoBehaviour
 						SubSlot = 1;
 					}
 				}
-				else if (SubSlot > 10)
+				else
 				{
-					SubSlot = 1;
+					if (SubSlot > 10)
+					{
+						SubSlot = 1;
+					}
+					if (MapIcons.Length != 0)
+					{
+						UpdateMapIcons();
+					}
 				}
 				SubHighlight.localPosition = new Vector3(SubHighlight.localPosition.x, 550f - 100f * (float)SubSlot, SubHighlight.localPosition.z);
 			}
@@ -389,9 +409,16 @@ public class NoteWindowScript : MonoBehaviour
 						SubSlot = 6;
 					}
 				}
-				else if (SubSlot < 1)
+				else
 				{
-					SubSlot = 10;
+					if (SubSlot < 1)
+					{
+						SubSlot = 10;
+					}
+					if (MapIcons.Length != 0)
+					{
+						UpdateMapIcons();
+					}
 				}
 				SubHighlight.localPosition = new Vector3(SubHighlight.localPosition.x, 550f - 100f * (float)SubSlot, SubHighlight.localPosition.z);
 			}
@@ -406,6 +433,7 @@ public class NoteWindowScript : MonoBehaviour
 				if (Slot == 2)
 				{
 					MeetID = SubSlot;
+					UpdateMapIcons();
 				}
 				if (Slot == 3)
 				{
@@ -618,5 +646,15 @@ public class NoteWindowScript : MonoBehaviour
 		NoteLocker.Student = NoteLocker.StudentManager.Students[TargetStudent];
 		NoteLocker.gameObject.SetActive(value: true);
 		NoteLocker.transform.GetChild(0).gameObject.SetActive(value: false);
+	}
+
+	private void UpdateMapIcons()
+	{
+		UISprite[] mapIcons = MapIcons;
+		for (int i = 0; i < mapIcons.Length; i++)
+		{
+			mapIcons[i].enabled = false;
+		}
+		MapIcons[SubSlot].enabled = true;
 	}
 }

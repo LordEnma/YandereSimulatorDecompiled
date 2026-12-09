@@ -1987,7 +1987,7 @@ public class YandereScript : MonoBehaviour
 					Debug.Log("From YandereScript, incrementing Police.BloodyClothing.");
 					Police.BloodyClothing++;
 					Debug.Log("Police.BloodyClothing is now: " + Police.BloodyClothing);
-					if (!ClubAttire)
+					if (!ClubAttire && Schoolwear != 2)
 					{
 						if (CurrentUniformOrigin == 1)
 						{

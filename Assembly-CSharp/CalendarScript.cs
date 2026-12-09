@@ -142,10 +142,17 @@ public class CalendarScript : MonoBehaviour
 
 	private void Start()
 	{
+		if (SchoolGlobals.SchoolAtmosphere < 0f)
+		{
+			SchoolGlobals.SchoolAtmosphere = 0f;
+		}
 		_ = DateTime.Now;
 		GameGlobals.Checkpoint = false;
 		GameGlobals.InCutscene = false;
 		GameGlobals.AlphabetMode = false;
+		PlayerGlobals.BroughtCarrotsToSchool = false;
+		PlayerGlobals.BringingHardware = 0;
+		PlayerGlobals.BringingItem = 0;
 		if (!GameGlobals.Eighties)
 		{
 			GameGlobals.CustomMode = false;
@@ -492,11 +499,6 @@ public class CalendarScript : MonoBehaviour
 						}
 						Incremented = true;
 						ChangeDayColor();
-						if (DateGlobals.Weekday == DayOfWeek.Saturday)
-						{
-							Debug.Log("Disabling the Reset Week button because it's Saturday.");
-							ResetButton.SetActive(value: false);
-						}
 					}
 					Continue.localPosition = new Vector3(Continue.localPosition.x, Mathf.Lerp(Continue.localPosition.y, -500f, Time.deltaTime * 10f), Continue.localPosition.z);
 					if (!Switch)
@@ -720,6 +722,10 @@ public class CalendarScript : MonoBehaviour
 					StudentGlobals.MaleUniform = maleUniform;
 					GameGlobals.CorkboardScene = true;
 					DateGlobals.PassDays--;
+					for (int i = 0; i < 11; i++)
+					{
+						Globals.Delete("Profile_" + GameGlobals.Profile + "_BugsPlaced_" + i);
+					}
 					SceneManager.LoadScene(SceneManager.GetActiveScene().name);
 				}
 				else if (Reset)

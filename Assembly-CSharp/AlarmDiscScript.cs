@@ -79,7 +79,7 @@ public class AlarmDiscScript : MonoBehaviour
 				}
 				if (!Male)
 				{
-					if (Originator != null && Originator.StudentManager.Eighties && Originator.Rival && Originator.StudentID == 12)
+					if (Originator != null && !Originator.StudentManager.Eighties && Originator.Rival && Originator.StudentID > 11)
 					{
 						PlayClip(RivalScreams[Originator.StudentID], base.transform.position);
 					}

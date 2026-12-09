@@ -146,6 +146,8 @@ public class WeaponScript : MonoBehaviour
 
 	public float KinematicTimer;
 
+	public float NoticeTimer;
+
 	public float AnimTimer;
 
 	public float DumpTimer;
@@ -512,6 +514,10 @@ public class WeaponScript : MonoBehaviour
 				Animate = false;
 			}
 		}
+		if (NoticeTimer > 0f)
+		{
+			NoticeTimer = Mathf.MoveTowards(NoticeTimer, 0f, Time.deltaTime);
+		}
 	}
 
 	private void LateUpdate()
@@ -793,6 +799,14 @@ public class WeaponScript : MonoBehaviour
 		{
 			MyRenderer.enabled = false;
 			Yandere.Bouquet.SetActive(value: true);
+			if (Blade != null)
+			{
+				Blade.gameObject.SetActive(value: false);
+			}
+		}
+		else if (Blade != null)
+		{
+			Blade.gameObject.SetActive(value: true);
 		}
 	}
 
@@ -939,6 +953,14 @@ public class WeaponScript : MonoBehaviour
 			{
 				Yandere.Bouquet.SetActive(value: false);
 			}
+			if (Blade != null)
+			{
+				Blade.gameObject.SetActive(value: false);
+			}
+		}
+		else if (Blade != null)
+		{
+			Blade.gameObject.SetActive(value: true);
 		}
 	}
 

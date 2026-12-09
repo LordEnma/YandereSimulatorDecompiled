@@ -1,4 +1,4 @@
-using System.Collections;
+using System.IO;
 using UnityEngine;
 
 public class TaskListScript : MonoBehaviour
@@ -95,7 +95,7 @@ public class TaskListScript : MonoBehaviour
 				ID--;
 			}
 			UpdateTaskList();
-			StartCoroutine(UpdateTaskInfo());
+			UpdateTaskInfo();
 		}
 		if (InputManager.TappedDown || HeldDown > 0.5f)
 		{
@@ -117,7 +117,7 @@ public class TaskListScript : MonoBehaviour
 				ID++;
 			}
 			UpdateTaskList();
-			StartCoroutine(UpdateTaskInfo());
+			UpdateTaskInfo();
 		}
 		if (Tutorials)
 		{
@@ -178,14 +178,14 @@ public class TaskListScript : MonoBehaviour
 		}
 	}
 
-	public IEnumerator UpdateTaskInfo()
+	public void UpdateTaskInfo()
 	{
 		Highlight.localPosition = new Vector3(Highlight.localPosition.x, 200f - 25f * (float)ID, Highlight.localPosition.z);
 		if (Tutorials)
 		{
 			TaskIcon.mainTexture = TutorialTextures[ID + ListPosition];
 			TaskDesc.text = "This tutorial will teach you about the topic of ''" + TutorialNames[ID + ListPosition] + "''.";
-			yield break;
+			return;
 		}
 		string text = "";
 		if (GameGlobals.Eighties)
@@ -203,12 +203,20 @@ public class TaskListScript : MonoBehaviour
 			TaskDesc.text = "This task has not been discovered yet.";
 			PauseScreen.PromptBar.Label[2].text = "";
 			PauseScreen.PromptBar.UpdateButtons();
-			yield break;
+			return;
 		}
-		string url = "file:///" + Application.streamingAssetsPath + "/Portraits" + text + "/Student_" + (ID + ListPosition) + ".png";
-		WWW www = new WWW(url);
-		yield return www;
-		StudentIcon.mainTexture = www.texture;
+		string text2 = Application.streamingAssetsPath + "/Portraits" + text + "/Student_" + (ID + ListPosition) + ".png";
+		if (File.Exists(text2))
+		{
+			Texture2D texture2D = new Texture2D(2, 2);
+			texture2D.LoadImage(File.ReadAllBytes(text2));
+			StudentIcon.mainTexture = texture2D;
+		}
+		else
+		{
+			Debug.LogWarning("Could not find student portrait at: " + text2);
+			StudentIcon.mainTexture = Silhouette;
+		}
 		TaskWindow.AltGenericCheck(ID + ListPosition);
 		if (TaskWindow.Generic)
 		{

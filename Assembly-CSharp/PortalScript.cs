@@ -186,10 +186,14 @@ public class PortalScript : MonoBehaviour
 					num2--;
 				}
 			}
-			if (StudentManager.WeaponBag.Container.TrashCan.ConcealedWeapon != null && StudentManager.WeaponBag.Container.TrashCan.ConcealedWeapon.Bloody)
+			for (int j = 1; j < StudentManager.WeaponBag.Length; j++)
 			{
-				Debug.Log("One of the bloody weapons is inside of the weapon bag, though, so we should subtract it from the list...");
-				num2--;
+				if (StudentManager.WeaponBag[j].Container.TrashCan.ConcealedWeapon != null && StudentManager.WeaponBag[j].Container.TrashCan.ConcealedWeapon.Bloody)
+				{
+					Debug.Log("One of the bloody weapons is inside of a weapon bag, though, so we should subtract it from the list...");
+					num2--;
+					break;
+				}
 			}
 			if (num2 < 0)
 			{

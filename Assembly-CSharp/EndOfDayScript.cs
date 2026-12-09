@@ -242,11 +242,13 @@ public class EndOfDayScript : MonoBehaviour
 
 	public RivalEliminationType RivalEliminationMethod;
 
-	public Vector3 YandereInitialPosition;
-
 	public Quaternion YandereInitialRotation;
 
-	public bool[] StudentsToArrest;
+	public Vector3 YandereInitialPosition;
+
+	public Texture EightiesLoadingGraphic;
+
+	public UITexture LoadingGraphic;
 
 	public string Protagonist = "Ayano";
 
@@ -255,6 +257,8 @@ public class EndOfDayScript : MonoBehaviour
 	public string[] EightiesRivalNames;
 
 	public string[] RivalNames;
+
+	public bool[] StudentsToArrest;
 
 	public AudioClip EightiesBGM;
 
@@ -345,6 +349,7 @@ public class EndOfDayScript : MonoBehaviour
 		{
 			GetComponent<AudioSource>().clip = EightiesBGM;
 			GetComponent<AudioSource>().Play();
+			LoadingGraphic.mainTexture = EightiesLoadingGraphic;
 		}
 		if (!Counselor.Lecturing)
 		{
@@ -434,7 +439,10 @@ public class EndOfDayScript : MonoBehaviour
 				}
 				Yandere.transform.parent = null;
 				Yandere.transform.position = new Vector3(0f, 0f, -75f);
-				Yandere.gameObject.SetActive(value: true);
+				if (!GameOver)
+				{
+					Yandere.gameObject.SetActive(value: true);
+				}
 				EODCamera.localPosition = new Vector3(1f, 1.8f, -2.5f);
 				EODCamera.localEulerAngles = new Vector3(22.5f, -22.5f, 0f);
 				if (KidnappedVictim != null)
@@ -1516,6 +1524,7 @@ public class EndOfDayScript : MonoBehaviour
 				EODCamera.position = new Vector3(-6f, 0.15f, -49f);
 				EODCamera.eulerAngles = new Vector3(-22.5f, 22.5f, 0f);
 				Label.text = "More than half of the school's population is dead. For the safety of the remaining students, the headmaster of Akademi makes the decision to shut down the school. Senpai enrolls in a school far away. " + Protagonist + " will not be able to follow him, and another girl will steal his heart. " + Protagonist + " has permanently lost her chance to be with Senpai.";
+				Yandere.gameObject.SetActive(value: false);
 				Heartbroken.NoSnap = true;
 				GameOver = true;
 			}
@@ -1735,6 +1744,10 @@ public class EndOfDayScript : MonoBehaviour
 		{
 			Debug.Log("The EoD sequence is now checking the rival's reputation.");
 			Rival = StudentManager.Students[StudentManager.RivalID];
+			if (StudentManager.BakeSale.Poisoned)
+			{
+				StudentManager.StudentReps[StudentManager.RivalID] -= 10f;
+			}
 			if (ArticleID == 2)
 			{
 				StudentManager.StudentReps[StudentManager.RivalID] -= 20f * (1f + (float)Class.LanguageGrade * 0.2f);
@@ -1925,8 +1938,11 @@ public class EndOfDayScript : MonoBehaviour
 				Rival.MyController.enabled = false;
 				Rival.CharacterAnimation.enabled = true;
 				Rival.CharacterAnimation.CrossFade(Rival.IdleAnim);
-				Rival.CharacterAnimation["f02_shy_00"].weight = 1f;
-				Rival.CharacterAnimation.Play("f02_shy_00");
+				if (!Rival.Male)
+				{
+					Rival.CharacterAnimation["f02_shy_00"].weight = 1f;
+					Rival.CharacterAnimation.Play("f02_shy_00");
+				}
 				Label.text = "After the police investigation ends, " + RivalName + " asks Senpai to speak with her under the cherry tree behind the school.";
 				Phase++;
 			}
@@ -1939,7 +1955,10 @@ public class EndOfDayScript : MonoBehaviour
 			}
 			LoveManager.Suitor = Senpai;
 			LoveManager.Rival = Rival;
-			LoveManager.Rival.CharacterAnimation["f02_shy_00"].weight = 0f;
+			if (!LoveManager.Rival.Male)
+			{
+				LoveManager.Rival.CharacterAnimation["f02_shy_00"].weight = 0f;
+			}
 			LoveManager.Suitor.gameObject.SetActive(value: true);
 			LoveManager.Rival.gameObject.SetActive(value: true);
 			Yandere.gameObject.SetActive(value: true);
@@ -3105,11 +3124,6 @@ public class EndOfDayScript : MonoBehaviour
 			GameGlobals.WhipGameUnlocked = true;
 		}
 		GameGlobals.Anniversary = false;
-		Debug.Log("SchemeManager.GetSchemeStage((int)Scheme.ExpelOsanaPanties) is " + Yandere.SchemeManager.GetSchemeStage(406));
-		Debug.Log("SchemeManager.GetSchemeStage((int)Scheme.ExpelOsanaTheft) is " + Yandere.SchemeManager.GetSchemeStage(407));
-		Debug.Log("SchemeManager.GetSchemeStage((int)Scheme.ExpelOsanaContraband) is " + Yandere.SchemeManager.GetSchemeStage(408));
-		Debug.Log("SchemeManager.GetSchemeStage((int)Scheme.ExpelOsanaVandalism) is " + Yandere.SchemeManager.GetSchemeStage(409));
-		Debug.Log("SchemeManager.GetSchemeStage((int)Scheme.ExpelOsanaCheating) is " + Yandere.SchemeManager.GetSchemeStage(410));
 		Yandere.SchemeManager.SaveSchemeData();
 		SchemeGlobals.CurrentScheme = 0;
 		DateTime now2 = DateTime.Now;

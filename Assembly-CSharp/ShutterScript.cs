@@ -508,10 +508,14 @@ public class ShutterScript : MonoBehaviour
 								Yandere.PauseScreen.PhotoGallery.HorudaPhoto[Slot] = true;
 								TaskManager.UpdateTaskStatus();
 							}
-							if (OsanaShot && DateGlobals.Weekday == DayOfWeek.Thursday)
+							if (OsanaShot)
 							{
-								Yandere.SchemeManager.SetSchemeStage(409, 7);
-								Yandere.PauseScreen.Schemes.UpdateInstructions();
+								if (DateGlobals.Weekday == DayOfWeek.Thursday)
+								{
+									Yandere.SchemeManager.SetSchemeStage(409, 7);
+									Yandere.PauseScreen.Schemes.UpdateInstructions();
+								}
+								Yandere.Inventory.PhotoOfVandalism = true;
 							}
 						}
 						else

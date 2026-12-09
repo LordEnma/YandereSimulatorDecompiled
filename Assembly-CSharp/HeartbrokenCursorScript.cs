@@ -391,6 +391,9 @@ public class HeartbrokenCursorScript : MonoBehaviour
 					{
 						PlayerPrefs.SetInt("LoadingSave", 1);
 						PlayerPrefs.SetInt("SaveSlot", GameGlobals.MostRecentSlot);
+						Debug.Log("Before loading, ClubGlobals.GetClubClosed(ClubType.Gardening) was: " + ClubGlobals.GetClubClosed(ClubType.Gardening));
+						YanSave.LoadPrefs("Profile_" + GameGlobals.Profile + "_Slot_" + GameGlobals.MostRecentSlot);
+						Debug.Log("After loading, ClubGlobals.GetClubClosed(ClubType.Gardening) is: " + ClubGlobals.GetClubClosed(ClubType.Gardening));
 						for (int l = 0; l < StudentManager.NPCsTotal; l++)
 						{
 							if (StudentGlobals.GetStudentDying(l))
